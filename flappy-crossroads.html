@@ -430,7 +430,7 @@
           <img class="start-icon" src="https://jlo26313.github.io/jos-apps/flappy-crossroads-icon.png" alt="Flappy Crossroads icon — a red bird flying over a winding road with cars, above a river with a floating log" width="132" height="132" />
           <h1>Flappy<br />Crossroads</h1>
           <p>One very determined bird. A whole town of traffic.</p>
-          <div class="festive-note">🦃 Happy Thanksgiving! The new Turkey character is free for everyone — find it in the character picker below. Every background is dressed up for fall, with pumpkins by the roads and rivers and autumn leaves drifting by. Try promo code TURKEY26 for a full hour of everything unlocked.</div>
+          <div class="festive-note">🎄 Merry Christmas! The new Reindeer character is free for everyone — find it in the character picker below (the Turkey is still free too). Every background is dressed up for the holidays, with Christmas trees and wrapped presents by the roads and rivers and snowflakes drifting by. Try promo code XMAS26 for a full hour of everything unlocked.</div>
           <div class="challenge-banner" data-challenge-banner style="display:none"></div>
           <form class="name-form" data-name-form>
             <div class="promo-lab">Your leaderboard name</div>
@@ -791,11 +791,12 @@
         if(segCount < 2){ type = 'grass'; }
         else { type = pick(SEG_TYPES); }
         var w = Math.round(rand(240, 350));
-        var seg = { type: type, x: x, w: w, counted: false, cars: [], logs: [], tower: null, egg: null, trees: [], flowers: [], bushes: [], houses: [], reeds: [], butterflies: [], lilies: [], lamp: false, pumpkins: [] };
-        // Thanksgiving dressing (visual only — never affects collisions):
-        // pumpkins along the roadside, grass and riverbanks on every segment.
-        if(Math.random() < 0.85) seg.pumpkins.push({ dx: rand(10, Math.max(14, w - 34)), s: rand(0.8, 1.25) });
-        if(Math.random() < 0.35) seg.pumpkins.push({ dx: rand(10, Math.max(14, w - 34)), s: rand(0.6, 0.95) });
+        var seg = { type: type, x: x, w: w, counted: false, cars: [], logs: [], tower: null, egg: null, trees: [], flowers: [], bushes: [], houses: [], reeds: [], butterflies: [], lilies: [], lamp: false, festive: [] };
+        // Christmas dressing (visual only — never affects collisions):
+        // small Christmas trees and wrapped presents along the roadside,
+        // grass and riverbanks on every segment.
+        if(Math.random() < 0.85) seg.festive.push({ dx: rand(10, Math.max(14, w - 34)), s: rand(0.8, 1.25), kind: Math.random() < 0.5 ? 'tree' : 'present' });
+        if(Math.random() < 0.35) seg.festive.push({ dx: rand(10, Math.max(14, w - 34)), s: rand(0.6, 0.95), kind: Math.random() < 0.5 ? 'tree' : 'present' });
         // Scenery dressing (visual only — never affects collisions)
         if(type === 'grass'){
           var nf = Math.round(rand(5, 10));
@@ -883,6 +884,9 @@
                          fc_turkey26_claimed / fc_turkey26_left (TURKEY26, 60 min of play left,
                          full unlock: colors, all 4 packs AND all 8 backgrounds — separate
                          keys from FLAPPY26, so the two trials are fully independent)
+                         fc_xmas26_claimed / fc_xmas26_left (XMAS26, 60 min of play left,
+                         full unlock: colors, all 4 packs AND all 8 backgrounds — separate
+                         keys from TURKEY26, so the two trials are fully independent)
            promo master: fc_every_unlocked (EVERY2026, permanent, separate from paid;
                          covers colors, all 4 packs AND all 8 backgrounds)
            paid bgs    : fc_bg1 .. fc_bg8 (Stripe ?bgN=success, permanent)
@@ -932,7 +936,8 @@
         { id: 'bee',     name: 'Bumblebee',   pack: 3, dot: '#f7c531' },
         { id: 'robot',   name: 'Robot',       pack: 4, dot: '#aeb9c4' },
         { id: 'ghost',   name: 'Ghost',       pack: 4, dot: '#eef2f7' },
-        { id: 'turkey',  name: 'Turkey',      pack: 0, dot: '#8a5a2b', free: true }
+        { id: 'turkey',  name: 'Turkey',      pack: 0, dot: '#8a5a2b', free: true },
+        { id: 'reindeer', name: 'Christmas Reindeer', pack: 0, dot: '#9c6a35', free: true }
       ];
       /* Campaign levels: each background is a level (level n plays on
          background n-1). Reach `target` points to clear the level.
@@ -973,6 +978,7 @@
       var ghostPromo = { claimed: false, left: 0, active: false, pending: false, dur: PROMO_SECONDS_30 };
       var flappyPromo = { claimed: false, left: 0, active: false, pending: false, dur: PROMO_SECONDS_30 };
       var turkeyPromo = { claimed: false, left: 0, active: false, pending: false, dur: PROMO_SECONDS };
+      var xmasPromo = { claimed: false, left: 0, active: false, pending: false, dur: PROMO_SECONDS };
       // Backgrounds: paid flags, promo trials (30 min of play each), selection.
       var bgPaid = [false, false, false, false, false, false, false, false, false];
       var justBoughtBg = 0;
@@ -1011,6 +1017,7 @@
         savePromo(ghostPromo, 'fc_ghost_claimed', 'fc_ghost_left');
         savePromo(flappyPromo, 'fc_flappy_claimed', 'fc_flappy_left');
         savePromo(turkeyPromo, 'fc_turkey26_claimed', 'fc_turkey26_left');
+        savePromo(xmasPromo, 'fc_xmas26_claimed', 'fc_xmas26_left');
         for(var bs = 1; bs <= 8; bs++) savePromo(bgPromos[bs], 'fc_bg' + bs + '_claimed', 'fc_bg' + bs + '_left');
       }
 
@@ -1025,6 +1032,7 @@
       loadPromo(ghostPromo, 'fc_ghost_claimed', 'fc_ghost_left');
       loadPromo(flappyPromo, 'fc_flappy_claimed', 'fc_flappy_left');
       loadPromo(turkeyPromo, 'fc_turkey26_claimed', 'fc_turkey26_left');
+      loadPromo(xmasPromo, 'fc_xmas26_claimed', 'fc_xmas26_left');
       for(var bl = 1; bl <= 8; bl++){
         bgPaid[bl] = lsGet('fc_bg' + bl) === '1';
         loadPromo(bgPromos[bl], 'fc_bg' + bl + '_claimed', 'fc_bg' + bl + '_left');
@@ -1043,9 +1051,9 @@
       try{ var lsChars = JSON.parse(lsGet('fc_level_chars') || '[]'); if(lsChars && lsChars.length) levelChars = lsChars; }catch(e){}
 
       /* ----- access checks (paid OR live promo trial) ----- */
-      function colorsOn(){ return paidUnlocked || everyUnlocked || flyPromo.active || flyPromo.pending || flappyPromo.active || flappyPromo.pending || turkeyPromo.active || turkeyPromo.pending; }
+      function colorsOn(){ return paidUnlocked || everyUnlocked || flyPromo.active || flyPromo.pending || flappyPromo.active || flappyPromo.pending || turkeyPromo.active || turkeyPromo.pending || xmasPromo.active || xmasPromo.pending; }
       function packOn(n){
-        if(packPaid[n] || everyUnlocked || flappyPromo.active || flappyPromo.pending || turkeyPromo.active || turkeyPromo.pending) return true;
+        if(packPaid[n] || everyUnlocked || flappyPromo.active || flappyPromo.pending || turkeyPromo.active || turkeyPromo.pending || xmasPromo.active || xmasPromo.pending) return true;
         if(n === 1) return !!(getPromo.active || getPromo.pending);
         if(n === 2) return !!(frogPromo.active || frogPromo.pending);
         if(n === 3) return !!(beePromo.active || beePromo.pending);
@@ -1059,7 +1067,7 @@
       function charOn(id){ var d = charDef(id); if(!d) return false; if(d.free) return true; if(levelChars.indexOf(id) >= 0) return true; return packOn(d.pack); }
       function bgOn(n){
         if(n === 0) return true;
-        return !!(everyUnlocked || flappyPromo.active || flappyPromo.pending || turkeyPromo.active || turkeyPromo.pending || bgPaid[n] || bgPromos[n].active || bgPromos[n].pending);
+        return !!(everyUnlocked || flappyPromo.active || flappyPromo.pending || turkeyPromo.active || turkeyPromo.pending || xmasPromo.active || xmasPromo.pending || bgPaid[n] || bgPromos[n].active || bgPromos[n].pending);
       }
       /* A level is playable when the level before it was cleared (campaign),
          or when its background is owned / on a promo trial (paid & codes
@@ -1147,6 +1155,7 @@
         if(ghostPromo.active && !ghostPromo.pending) parts.push('GHOST26 free time left: ' + fmtLeft(ghostPromo.left) + ' of play');
         if(flappyPromo.active && !flappyPromo.pending) parts.push('FLAPPY26 free time left: ' + fmtLeft(flappyPromo.left) + ' of play');
         if(turkeyPromo.active && !turkeyPromo.pending) parts.push('TURKEY26 free time left: ' + fmtLeft(turkeyPromo.left) + ' of play');
+        if(xmasPromo.active && !xmasPromo.pending) parts.push('XMAS26 free time left: ' + fmtLeft(xmasPromo.left) + ' of play');
         for(var bp = 1; bp <= 8; bp++){
           if(bgPromos[bp].active && !bgPromos[bp].pending) parts.push(BGS[bp].code + ' free time left: ' + fmtLeft(bgPromos[bp].left) + ' of play');
         }
@@ -1567,6 +1576,17 @@
                   claimPromo(turkeyPromo, show, 'Free time started! Everything unlocked — all bird colors, all 4 character packs and all 8 backgrounds — for 60 minutes of play time.');
                   if(input) input.value = '';
                 }
+              } else if(code === 'XMAS26'){
+                if(everyUnlocked){
+                  show('Everything is already unlocked ✓', true);
+                } else if(xmasPromo.active){
+                  show('Free time already running — ' + fmtLeft(xmasPromo.left) + ' of play left', true);
+                } else if(xmasPromo.claimed){
+                  show("XMAS26's free time has already been used on this device", false);
+                } else {
+                  claimPromo(xmasPromo, show, 'Free time started! Everything unlocked — all bird colors, all 4 character packs and all 8 backgrounds — for 60 minutes of play time.');
+                  if(input) input.value = '';
+                }
               } else if(bgCodeIndex(code) > 0){
                 var bn3 = bgCodeIndex(code);
                 if(everyUnlocked){
@@ -1609,12 +1629,13 @@
         tickPromo(ghostPromo, dt);
         tickPromo(flappyPromo, dt);
         tickPromo(turkeyPromo, dt);
+        tickPromo(xmasPromo, dt);
         var anyBg = false;
         for(var bt = 1; bt <= 8; bt++){ tickPromo(bgPromos[bt], dt); if(bgPromos[bt].active) anyBg = true; }
         promoSaveTimer += dt;
         if(promoSaveTimer >= 1){
           promoSaveTimer = 0;
-          if(flyPromo.active || getPromo.active || frogPromo.active || beePromo.active || ghostPromo.active || flappyPromo.active || turkeyPromo.active || anyBg){ savePromos(); refreshPromoTime(); }
+          if(flyPromo.active || getPromo.active || frogPromo.active || beePromo.active || ghostPromo.active || flappyPromo.active || turkeyPromo.active || xmasPromo.active || anyBg){ savePromos(); refreshPromoTime(); }
         }
       }
       /* Called when a run ends: any promo whose time ran out mid-run now locks. */
@@ -1627,6 +1648,7 @@
         if(ghostPromo.pending){ ghostPromo.pending = false; ghostPromo.active = false; ended = true; }
         if(flappyPromo.pending){ flappyPromo.pending = false; flappyPromo.active = false; ended = true; }
         if(turkeyPromo.pending){ turkeyPromo.pending = false; turkeyPromo.active = false; ended = true; }
+        if(xmasPromo.pending){ xmasPromo.pending = false; xmasPromo.active = false; ended = true; }
         for(var be = 1; be <= 8; be++){
           if(bgPromos[be].pending){ bgPromos[be].pending = false; bgPromos[be].active = false; ended = true; }
         }
@@ -2963,37 +2985,145 @@
         ctx.beginPath(); ctx.arc(12, -9.2, 0.6, 0, 7); ctx.fill();
         ctx.restore();
       }
-      function drawPumpkin(x, baseY, s){
-        // shadow
-        ctx.fillStyle = 'rgba(20,40,10,.22)';
-        ctx.beginPath(); ctx.ellipse(x, baseY + 2, 13 * s, 3.2 * s, 0, 0, 7); ctx.fill();
-        // ribbed orange body
-        ctx.fillStyle = '#e8762d';
-        ctx.beginPath(); ctx.ellipse(x, baseY - 7 * s, 12.5 * s, 8.5 * s, 0, 0, 7); ctx.fill();
-        ctx.strokeStyle = 'rgba(150,60,0,.45)'; ctx.lineWidth = 1.4 * s;
-        ctx.beginPath(); ctx.ellipse(x - 6 * s, baseY - 7 * s, 6 * s, 8 * s, 0, 0, 7); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(x + 6 * s, baseY - 7 * s, 6 * s, 8 * s, 0, 0, 7); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(x, baseY - 7 * s, 3.6 * s, 8.3 * s, 0, 0, 7); ctx.stroke();
-        ctx.fillStyle = 'rgba(255,200,120,.5)';
-        ctx.beginPath(); ctx.ellipse(x - 4 * s, baseY - 10 * s, 4.5 * s, 2.6 * s, -0.4, 0, 7); ctx.fill();
-        // stem + leaf
-        ctx.fillStyle = '#5e7a2a';
-        ctx.beginPath(); ctx.moveTo(x - 2 * s, baseY - 14.5 * s); ctx.lineTo(x + 1 * s, baseY - 18 * s); ctx.lineTo(x + 4 * s, baseY - 14.5 * s); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#7aa832';
-        ctx.beginPath(); ctx.ellipse(x + 6 * s, baseY - 15.5 * s, 4.2 * s, 2 * s, -0.5, 0, 7); ctx.fill();
+      function drawReindeer(){
+        ctx.save();
+        ctx.translate(bird.x, bird.y);
+        ctx.rotate(bird.rot * 0.5);
+        var flapA = Math.sin(bird.wing * Math.PI) * 0.9 - 0.15 + Math.sin(time * 10) * 0.08;
+        // little brown legs dangling
+        ctx.strokeStyle = '#5e3c17'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-3, 11); ctx.lineTo(-4, 17); ctx.moveTo(5, 11); ctx.lineTo(6, 17); ctx.stroke();
+        ctx.fillStyle = '#2b1a08';
+        ctx.beginPath(); ctx.ellipse(-4.5, 17.5, 2.6, 1.6, 0, 0, 7); ctx.ellipse(6.5, 17.5, 2.6, 1.6, 0, 0, 7); ctx.fill();
+        // tail
+        ctx.fillStyle = '#d9c2a3';
+        ctx.beginPath(); ctx.ellipse(-14, 2, 4, 5.5, 0.4, 0, 7); ctx.fill();
+        // brown body
+        var rg = ctx.createRadialGradient(-5, -6, 2, 0, 0, bird.r + 3);
+        rg.addColorStop(0, '#b07d45'); rg.addColorStop(0.55, '#8a5a2b'); rg.addColorStop(1, '#5e3c17');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(0, 1, bird.r, 0, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(50,25,0,.6)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.arc(0, 1, bird.r, 0, 7); ctx.stroke();
+        // cream belly
+        ctx.fillStyle = '#f0dcbc';
+        ctx.beginPath(); ctx.ellipse(3, 7, 8.5, 5.8, 0, 0, 7); ctx.fill();
+        // wing — darker brown, flapping
+        ctx.save();
+        ctx.translate(-4, 0); ctx.rotate(flapA * 0.7);
+        ctx.fillStyle = '#5e3c17';
+        ctx.beginPath(); ctx.ellipse(-5, 3, 10, 5.8, 0.5, 0, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(30,15,0,.5)'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.ellipse(-5, 3, 10, 5.8, 0.5, 0, 7); ctx.stroke();
+        ctx.restore();
+        // antlers behind the head — branching tan antlers
+        ctx.strokeStyle = '#d9b77a'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(6, -12); ctx.lineTo(3, -19); ctx.moveTo(4.5, -16); ctx.lineTo(0, -18);
+        ctx.moveTo(13, -13); ctx.lineTo(14, -20); ctx.moveTo(13.6, -17); ctx.lineTo(17.5, -19);
+        ctx.stroke();
+        ctx.fillStyle = '#d9b77a';
+        ctx.beginPath(); ctx.arc(3, -19.5, 1.4, 0, 7); ctx.arc(14, -20.5, 1.4, 0, 7); ctx.fill();
+        // ears
+        ctx.fillStyle = '#8a5a2b';
+        ctx.beginPath(); ctx.ellipse(3.5, -9, 4, 2.4, -0.6, 0, 7); ctx.ellipse(15.5, -10, 4, 2.4, 0.6, 0, 7); ctx.fill();
+        ctx.fillStyle = '#d9a05f';
+        ctx.beginPath(); ctx.ellipse(3.5, -9, 2, 1.2, -0.6, 0, 7); ctx.ellipse(15.5, -10, 2, 1.2, 0.6, 0, 7); ctx.fill();
+        // head
+        ctx.fillStyle = '#9c6a35';
+        ctx.beginPath(); ctx.arc(10, -6, 8.4, 0, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(50,25,0,.5)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(10, -6, 8.4, 0, 7); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.ellipse(7, -9.5, 3.4, 2, -0.5, 0, 7); ctx.fill();
+        // muzzle
+        ctx.fillStyle = '#e8cfa3';
+        ctx.beginPath(); ctx.ellipse(15, -2.5, 5.4, 4.2, 0, 0, 7); ctx.fill();
+        // glowing red nose
+        var noseGlow = ctx.createRadialGradient(19, -3, 1, 19, -3, 9);
+        noseGlow.addColorStop(0, 'rgba(255,90,80,.85)'); noseGlow.addColorStop(1, 'rgba(255,60,50,0)');
+        ctx.fillStyle = noseGlow; ctx.beginPath(); ctx.arc(19, -3, 9, 0, 7); ctx.fill();
+        ctx.fillStyle = '#e01f1f';
+        ctx.beginPath(); ctx.arc(18.5, -3, 3.6, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ctx.beginPath(); ctx.arc(17.2, -4.4, 1.2, 0, 7); ctx.fill();
+        // eye
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(10.5, -8, 3.6, 0, 7); ctx.fill();
+        ctx.fillStyle = '#1c2733';
+        ctx.beginPath(); ctx.arc(11.6, -8, 1.8, 0, 7); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(11, -8.7, 0.6, 0, 7); ctx.fill();
+        ctx.restore();
       }
-      function drawFestiveLeaves(){
-        // Falling autumn leaves drifting through every background (Thanksgiving).
-        var leafCols2 = ['#e8433c', '#f5a623', '#ffd94d', '#e8762d', '#c65d3a'];
-        for(var lf2 = 0; lf2 < 20; lf2++){
-          var lfx2 = ((lf2 * 71 + Math.sin(time * 0.8 + lf2 * 1.9) * 22 - time * 12 * (0.6 + (lf2 % 3) * 0.2)) % (VW + 24) + (VW + 24)) % (VW + 24) - 12;
-          var lfy2 = (lf2 * 83 + time * 26 * (0.5 + (lf2 % 4) * 0.16)) % (VH + 12) - 6;
-          ctx.save(); ctx.translate(lfx2, lfy2); ctx.rotate(time * 1.8 + lf2 * 1.3);
-          ctx.globalAlpha = 0.88;
-          ctx.fillStyle = leafCols2[lf2 % leafCols2.length];
-          ctx.beginPath(); ctx.ellipse(0, 0, 5, 3, 0, 0, 7); ctx.fill();
-          ctx.strokeStyle = 'rgba(120,50,0,.4)'; ctx.lineWidth = 0.9;
-          ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); ctx.stroke();
+      function drawChristmasTree(x, baseY, s){
+        // shadow
+        ctx.fillStyle = 'rgba(10,40,20,.22)';
+        ctx.beginPath(); ctx.ellipse(x, baseY + 2, 12 * s, 3 * s, 0, 0, 7); ctx.fill();
+        // trunk
+        ctx.fillStyle = '#7a4a22'; ctx.fillRect(x - 2.2 * s, baseY - 5 * s, 4.4 * s, 5 * s);
+        // layered pine tiers, dark to bright
+        ctx.fillStyle = '#1d6e3a';
+        ctx.beginPath(); ctx.moveTo(x - 12 * s, baseY - 4 * s); ctx.lineTo(x, baseY - 17 * s); ctx.lineTo(x + 12 * s, baseY - 4 * s); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#258a4a';
+        ctx.beginPath(); ctx.moveTo(x - 9.5 * s, baseY - 11 * s); ctx.lineTo(x, baseY - 24 * s); ctx.lineTo(x + 9.5 * s, baseY - 11 * s); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#2f9e4f';
+        ctx.beginPath(); ctx.moveTo(x - 7 * s, baseY - 18 * s); ctx.lineTo(x, baseY - 30 * s); ctx.lineTo(x + 7 * s, baseY - 18 * s); ctx.closePath(); ctx.fill();
+        // snow dusting on the tiers
+        ctx.fillStyle = 'rgba(255,255,255,.85)';
+        ctx.beginPath(); ctx.ellipse(x - 5 * s, baseY - 12.5 * s, 3.4 * s, 1.2 * s, -0.3, 0, 7); ctx.ellipse(x + 4 * s, baseY - 19.5 * s, 2.8 * s, 1 * s, 0.3, 0, 7); ctx.fill();
+        // baubles
+        ctx.fillStyle = '#e8433c';
+        ctx.beginPath(); ctx.arc(x - 4.5 * s, baseY - 9 * s, 1.7 * s, 0, 7); ctx.arc(x + 5.5 * s, baseY - 14 * s, 1.7 * s, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ffd94d';
+        ctx.beginPath(); ctx.arc(x + 2 * s, baseY - 10.5 * s, 1.6 * s, 0, 7); ctx.arc(x - 2.5 * s, baseY - 16 * s, 1.6 * s, 0, 7); ctx.fill();
+        // star on top
+        ctx.fillStyle = '#ffd94d';
+        ctx.save(); ctx.translate(x, baseY - 31.5 * s);
+        ctx.beginPath();
+        for(var stp = 0; stp < 10; stp++){
+          var sta = -Math.PI / 2 + stp * Math.PI / 5, str2 = stp % 2 ? 1.7 * s : 3.8 * s;
+          if(stp === 0) ctx.moveTo(Math.cos(sta) * str2, Math.sin(sta) * str2);
+          else ctx.lineTo(Math.cos(sta) * str2, Math.sin(sta) * str2);
+        }
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+      function drawPresent(x, baseY, s){
+        // shadow
+        ctx.fillStyle = 'rgba(20,30,40,.22)';
+        ctx.beginPath(); ctx.ellipse(x, baseY + 2, 11 * s, 2.8 * s, 0, 0, 7); ctx.fill();
+        var bw2 = 19 * s, bh2 = 13 * s, bx2 = x - bw2 / 2, by2 = baseY - bh2;
+        var boxCols = ['#c22f28', '#1d6e8a', '#7a3fa0', '#1d7a4a'];
+        var ci3 = Math.abs(Math.round(x)) % boxCols.length;
+        // box + lid
+        ctx.fillStyle = boxCols[ci3]; ctx.fillRect(bx2, by2 + 3 * s, bw2, bh2 - 3 * s);
+        ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(bx2, by2 + bh2 - 3.5 * s, bw2, 3.5 * s);
+        ctx.fillStyle = boxCols[ci3]; ctx.fillRect(bx2 - 1.4 * s, by2, bw2 + 2.8 * s, 3.6 * s);
+        ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fillRect(bx2 - 1.4 * s, by2, bw2 + 2.8 * s, 1.4 * s);
+        // gold ribbon cross
+        ctx.fillStyle = '#ffd94d';
+        ctx.fillRect(x - 1.8 * s, by2, 3.6 * s, bh2);
+        ctx.fillRect(bx2, by2 + 6 * s, bw2, 3 * s);
+        // bow
+        ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 1.8 * s; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.ellipse(x - 2.8 * s, by2 - 1.6 * s, 3 * s, 1.8 * s, -0.5, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(x + 2.8 * s, by2 - 1.6 * s, 3 * s, 1.8 * s, 0.5, 0, 7); ctx.stroke();
+      }
+      function drawFestiveSnow(){
+        // Falling snowflakes drifting through every background (Christmas).
+        for(var sn2 = 0; sn2 < 26; sn2++){
+          var snx2 = ((sn2 * 67 + Math.sin(time * 0.7 + sn2 * 1.7) * 18) % (VW + 16) + (VW + 16)) % (VW + 16) - 8;
+          var sny2 = (sn2 * 79 + time * 30 * (0.5 + (sn2 % 4) * 0.14)) % (VH + 12) - 6;
+          var sr3 = sn2 % 3 === 0 ? 3.2 : 2;
+          ctx.save(); ctx.translate(snx2, sny2); ctx.rotate(time * 0.6 + sn2);
+          ctx.globalAlpha = 0.92;
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+          ctx.beginPath();
+          for(var arm = 0; arm < 3; arm++){
+            var aa = arm * Math.PI / 3;
+            ctx.moveTo(-Math.cos(aa) * sr3, -Math.sin(aa) * sr3);
+            ctx.lineTo(Math.cos(aa) * sr3, Math.sin(aa) * sr3);
+          }
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(0, 0, 1.1, 0, 7); ctx.fill();
           ctx.restore();
         }
         ctx.globalAlpha = 1;
@@ -3008,6 +3138,7 @@
         else if(character === 'robot') drawRobot();
         else if(character === 'ghost') drawGhost();
         else if(character === 'turkey') drawTurkey();
+        else if(character === 'reindeer') drawReindeer();
         else drawBird();
       }
 
@@ -3482,10 +3613,12 @@
             }
             for(var l2 = 0; l2 < s.logs.length; l2++) drawLog(s.x + s.logs[l2].dx, s.logs[l2].w);
           }
-          // Thanksgiving pumpkins along the roadside / grass / riverbank
-          for(var pk2 = 0; pk2 < s.pumpkins.length; pk2++){
-            var pko = s.pumpkins[pk2];
-            drawPumpkin(s.x + pko.dx, (s.type === 'river' ? GROUND - 2 : GROUND + 3), pko.s);
+          // Christmas trees and wrapped presents along the roadside / grass / riverbank
+          for(var pk2 = 0; pk2 < s.festive.length; pk2++){
+            var pko = s.festive[pk2];
+            var festY = (s.type === 'river' ? GROUND - 2 : GROUND + 3);
+            if(pko.kind === 'tree') drawChristmasTree(s.x + pko.dx, festY, pko.s);
+            else drawPresent(s.x + pko.dx, festY, pko.s);
           }
           // golden egg — glowing, pulsing, sparkling
           if(s.egg && !s.egg.taken){
@@ -3517,7 +3650,7 @@
           ctx.beginPath(); ctx.ellipse(bird.x, GROUND + 14, 24 * shScale + 7, 6.5 * shScale + 2.5, 0, 0, 7); ctx.fill();
         }
         if(state !== 'ready') drawCharacter();
-        drawFestiveLeaves();
+        drawFestiveSnow();
         // gentle vignette to focus the centre
         var vg = ctx.createRadialGradient(VW / 2, VH * 0.42, VH * 0.32, VW / 2, VH * 0.5, VH * 0.78);
         vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,35,60,.14)');
