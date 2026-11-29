@@ -276,11 +276,11 @@
       .arsenal .arow b{ color:var(--ink); }
       .arsenal .arow .aunlock{ display:block; font-size:.74rem; font-weight:800; letter-spacing:.3px; }
       .arsenal .arow.locked{ opacity:.55; }
-      /* ---- Thanksgiving note on the start screen ---- */
+      /* ---- Christmas note on the start screen ---- */
       .tg-note{
         margin:10px auto 0; max-width:360px; text-align:left;
-        background:linear-gradient(180deg, rgba(232,118,42,.18), rgba(201,59,42,.10));
-        border:1.5px solid #d97b2f; border-radius:12px; padding:9px 13px;
+        background:linear-gradient(180deg, rgba(194,47,47,.16), rgba(46,125,79,.12));
+        border:1.5px solid #b23a2e; border-radius:12px; padding:9px 13px;
         font-size:.9rem; font-weight:600; color:var(--ink); line-height:1.45;
       }
       /* ---- leaderboard, player name, challenges & sharing (same setup as Flappy Crossroads) ---- */
@@ -363,6 +363,7 @@
         <div class="stat queue" id="queue" title="Turds remaining"></div>
         <div class="stat" id="turd26Stat" hidden><small>TURD26 trial</small><span id="turd26Time">30:00</span></div>
         <div class="stat" id="turkey26Stat" hidden><small>TURKEY26 trial</small><span id="turkey26Time">60:00</span></div>
+        <div class="stat" id="xmas26Stat" hidden><small>XMAS26 trial</small><span id="xmas26Time">60:00</span></div>
         <div class="spacer"></div>
         <button class="iconbtn" id="rotBtn" aria-label="Rotate screen" aria-pressed="false">🔄</button>
         <button class="iconbtn" id="fsBtn" aria-label="Big screen" aria-pressed="false">⛶</button>
@@ -404,7 +405,7 @@
               <div id="arsenalRows"></div>
             </div>
             <p>The people have mocked the turds for the last time. Load the slingshot, let it fly, and splat every last one of them — 100 levels across two worlds, with a fresh backdrop every 10 levels.</p>
-            <div class="tg-note">🦃 <b>Happy Thanksgiving!</b> 🍂 A brand-new <b>Thanksgiving Turkey</b> turd is <b>FREE for everyone</b> — launch it, tap again mid-flight, and it poops a diarrhea splat straight down while it flies on! Every level is dressed up for the holiday too: falling autumn leaves, pumpkins on the ground and the forts, and pilgrim hats on the people. Gobble gobble!</div>
+            <div class="tg-note">🎄 <b>Merry Christmas!</b> 🎅 A brand-new <b>Christmas Santa</b> turd is <b>FREE for everyone</b> — launch it, tap again mid-flight, and it drops a wrapped present straight down that bursts into a snow splat while Santa flies on! The free Thanksgiving Turkey is still here too. Every level is dressed up for Christmas: falling snow, wrapped presents and little Christmas trees on the ground and the forts, and Santa hats on the people. Ho ho ho!</div>
             <div class="challenge-banner" data-challenge-banner hidden></div>
             <div class="howto">
               <div>🎯 <b>Drag back</b> on the turd and let go to fling it. Pull as hard as you like — a full pull always launches at max power.</div>
@@ -413,6 +414,7 @@
               <div>🚶 Some people <b>pace back and forth</b> — time your shot and splat them on the move!</div>
               <div>💩 <b>Level 38 unlock:</b> the Diarrhea Dropper — launch it, then <b>tap again mid-flight</b> to drop a splat straight down on your target while it flies on!</div>
               <div>🦃 <b>Free Thanksgiving Turkey:</b> it's in your lineup from Level 1 — launch it, then <b>tap again mid-flight</b> and it poops a diarrhea splat straight down, just like the Dropper!</div>
+              <div>🎅 <b>Free Christmas Santa:</b> it's in your lineup from Level 2 — launch it, then <b>tap again mid-flight</b> and it drops a wrapped present straight down that bursts into a snow splat!</div>
               <div>🚀 <b>World 2</b> blasts off into space: 50 more levels, a new planet every 10 levels.</div>
               <div>🏆 Splat everyone before you run out of turds.</div>
             </div>
@@ -503,7 +505,7 @@
         </div>
       </div>
 
-      <p class="tip" id="tip">Drag the turd back and let go · Tap while it flies for a fart boost 💨 · The 🦃 Thanksgiving Turkey is FREE — tap mid-flight and it poops a splat straight down · Special turds — Fire 🔥 Ice 🧊 Bouncy 🏀 Bomb 💣 — are earned as you climb · The 🧻 Toilet Paper Roll waits at Level 100 · Tap 🔄 to rotate · ⛶ for the big screen</p>
+      <p class="tip" id="tip">Drag the turd back and let go · Tap while it flies for a fart boost 💨 · The 🦃 Thanksgiving Turkey is FREE — tap mid-flight and it poops a splat straight down · The 🎅 Christmas Santa is FREE too — tap mid-flight and it drops a present that bursts into a snow splat · The 🔮 Christmas Ornament is FREE too — it shatters on impact in a mini glitter blast · Special turds — Fire 🔥 Ice 🧊 Bouncy 🏀 Bomb 💣 — are earned as you climb · The 🧻 Toilet Paper Roll waits at Level 100 · Tap 🔄 to rotate · ⛶ for the big screen</p>
     </div>
 
 <script>
@@ -549,6 +551,9 @@ var state = {
   turkey26Used: false,   /* TURKEY26 is a one-time code per device — true once it has ever been entered */
   turkey26Active: false, /* TURKEY26 trial running: full unlock while the playtime clock lasts */
   turkey26Left: 0,       /* TURKEY26 seconds of playtime left (counts down only while playing) */
+  xmas26Used: false,     /* XMAS26 is a one-time code per device — true once it has ever been entered */
+  xmas26Active: false,   /* XMAS26 trial running: full unlock while the playtime clock lasts */
+  xmas26Left: 0,         /* XMAS26 seconds of playtime left (counts down only while playing) */
   drops: [],             /* diarrhea splats dropped mid-flight by the Level 38 turd */
   levelTurds: []         /* effective turd list for the current level: same shot count as designed, types mixed from everything unlocked */
 };
@@ -1125,13 +1130,15 @@ var TURD = {
   bouncy:   { r: 21, mass: 0.95, dmg: 0.9,  grav: 1.0,  emoji: '🏀' },
   bomb:     { r: 24, mass: 1.5,  dmg: 1.2,  grav: 1.15, emoji: '💣' },
   tp:       { r: 32, mass: 3.4,  dmg: 2.2,  grav: 1.25, emoji: '🧻' },
-  turkey:   { r: 24, mass: 1.2,  dmg: 1.1,  grav: 1.0,  emoji: '🦃' }
+  turkey:   { r: 24, mass: 1.2,  dmg: 1.1,  grav: 1.0,  emoji: '🦃' },
+  santa:    { r: 24, mass: 1.2,  dmg: 1.1,  grav: 1.0,  emoji: '🎅' },
+  ornament: { r: 19, mass: 0.9,  dmg: 1.0,  grav: 1.0,  emoji: '🔮' }
 };
 /* The special turds are earned by reaching a level (0-based index here):
    Fire at Level 15, Ice at Level 30, Bouncy at Level 55, Bomb at Level 75,
    and the Toilet Paper Roll at Level 100 — where it is the last shot of the
-   final level. The Whole Game purchase, EVERY26 and the TURD26 / TURKEY26
-   trials count as owning every one of them, on any level. */
+   final level. The Whole Game purchase, EVERY26 and the TURD26 / TURKEY26 /
+   XMAS26 trials count as owning every one of them, on any level. */
 var TURD_UNLOCK = { fire: 14, ice: 29, bouncy: 54, bomb: 74, tp: 99 };
 var TURD_INFO = {
   fire:   { name: 'Fire Turd',        desc: 'Sets nearby wood ablaze — it burns away in seconds.' },
@@ -1139,11 +1146,13 @@ var TURD_INFO = {
   bouncy: { name: 'Bouncy Turd',      desc: 'Ricochets off blocks and the ground — one shot, many hits.' },
   bomb:   { name: 'Bomb Turd',        desc: 'Explodes on impact, blasting blocks and people in a wide radius.' },
   tp:     { name: 'Toilet Paper Roll', desc: 'Big and heavy — unrolls in a wide burst that flattens a whole cluster.' },
-  turkey: { name: 'Thanksgiving Turkey', desc: 'Tap again mid-flight and it poops a diarrhea splat straight down — gobble gobble!' }
+  turkey: { name: 'Thanksgiving Turkey', desc: 'Tap again mid-flight and it poops a diarrhea splat straight down — gobble gobble!' },
+  santa: { name: 'Christmas Santa', desc: 'Tap again mid-flight and it drops a wrapped present straight down — it bursts into a snow splat! Ho ho ho!' },
+  ornament: { name: 'Christmas Ornament', desc: 'A glass bauble — shatters on impact in a burst of glitter, blasting everything in a small radius. A mini blast, weaker than the Bomb!' }
 };
 function turdUnlocked(type){
   if(TURD_UNLOCK[type] === undefined) return true;
-  if(state.masterUnlocked || state.turd26Active || state.turkey26Active) return true;
+  if(state.masterUnlocked || state.turd26Active || state.turkey26Active || state.xmas26Active) return true;
   return state.unlocked > TURD_UNLOCK[type];
 }
 
@@ -1168,17 +1177,18 @@ function buildLevel(idx){
      (Regular / Chonk), which keeps each level as hard to beat as it was
      built to be. A handful of levels override the shuffle with a
      guaranteed turd — see GUARANTEE below. Available types: the Turkey (FREE for everyone from
-     Level 1), the Diarrhea Dropper (from Level 38 on), the earned
+     Level 1), the Santa (FREE for everyone from Level 2) and the Ornament (FREE for everyone
+     from Level 3), the Diarrhea Dropper (from Level 38 on), the earned
      specials (Fire / Ice / Bouncy / Bomb — the Whole Game purchase,
-     EVERY26 and an active TURD26 / TURKEY26 trial count as owning all
+     EVERY26 and an active TURD26 / TURKEY26 / XMAS26 trial count as owning all
      of them, see turdUnlocked), plus Mega and the Toilet Paper Roll on
      a full unlock. */
   state.levelTurds = def.turds.slice();
   (function(){
     var total = state.levelTurds.length;
     if(total < 2) return;
-    var fullUnlock = !!(state.masterUnlocked || state.turd26Active || state.turkey26Active);
-    var pool = ['turkey'];
+    var fullUnlock = !!(state.masterUnlocked || state.turd26Active || state.turkey26Active || state.xmas26Active);
+    var pool = ['turkey', 'santa', 'ornament'];
     if(idx >= 37) pool.push('squirter');
     ['fire', 'ice', 'bouncy', 'bomb'].forEach(function(sp){
       if(turdUnlocked(sp) && pool.indexOf(sp) < 0) pool.push(sp);
@@ -1209,11 +1219,13 @@ function buildLevel(idx){
        Bomb on Level 75 — and Level 30 deals both the Ice it introduces
        AND Fire, because its great roof beam is wood and only Fire can
        burn it away. The free Thanksgiving Turkey is likewise always in
-       the Level 1 lineup. A guaranteed turd takes a mixed slot: it
+       the Level 1 lineup, and the free Christmas Santa always makes its
+       debut in the Level 2 lineup, as does the free Christmas Ornament in
+       the Level 3 lineup. A guaranteed turd takes a mixed slot: it
        replaces a plain slot the mixer was allowed to touch (never the
        opener, never a designed Chonk), so the level's shot count stays
        exactly as designed — guaranteed turds are never added on top. */
-    var GUARANTEE = { 0: ['turkey'], 14: ['fire'], 29: ['fire', 'ice'], 54: ['bouncy'], 74: ['bomb'] };
+    var GUARANTEE = { 0: ['turkey'], 1: ['santa'], 2: ['ornament'], 14: ['fire'], 29: ['fire', 'ice'], 54: ['bouncy'], 74: ['bomb'] };
     var must = GUARANTEE[idx] || [];
     for(var gi2 = 0; gi2 < must.length; gi2++){
       var gt = must[gi2];
@@ -1336,7 +1348,7 @@ function updateHUD(){
   var list = (state.levelTurds && state.levelTurds.length) ? state.levelTurds : LEVELS[state.level].turds;
   var q = document.getElementById('queue');
   q.innerHTML = '';
-  q.title = (state.masterUnlocked || state.turd26Active || state.turkey26Active) ? 'Turds remaining — Mega unlocked!' : 'Turds remaining';
+  q.title = (state.masterUnlocked || state.turd26Active || state.turkey26Active || state.xmas26Active) ? 'Turds remaining — Mega unlocked!' : 'Turds remaining';
   list.forEach(function(t, i){
     var s = document.createElement('span');
     s.textContent = TURD[t].emoji;
@@ -1425,9 +1437,10 @@ function splatPerson(p, cause){
   updateHUD();
 }
 /* ============================== special turd effects ==============================
-   Fire, Ice, Bomb and the Toilet Paper Roll go off on the projectile's FIRST
-   solid contact — a block, a person, or the ground. Fire and Ice leave the
-   turd flying on afterwards; the Bomb and the TP roll are spent in the blast.
+   Fire, Ice, Bomb, the Christmas Ornament and the Toilet Paper Roll go off
+   on the projectile's FIRST solid contact — a block, a person, or the
+   ground. Fire and Ice leave the turd flying on afterwards; the Bomb, the
+   Ornament and the TP roll are spent in the blast.
    Block ranges are measured to the block's nearest point, not its centre,
    so a wide beam caught edge-on still counts. */
 function blockDist(b, x, y){
@@ -1467,16 +1480,25 @@ function triggerSpecial(pr, x, y){
     pr.specialUsed = true;
     explodeAt(x, y, 138, 175, 300);
     pr.gone = true; pr.rest = true; pr.restT = 0;
+  } else if(pr.type === 'ornament'){
+    /* the glass bauble shatters on first contact: a mini blast in a small
+       radius — much weaker than the Bomb (82 vs 138 radius, 70 vs 175
+       damage, a gentle shove instead of a tower-toppling one), glittering
+       red, gold and green everywhere as it goes */
+    pr.specialUsed = true;
+    explodeAt(x, y, 82, 70, 130, false, true);
+    pr.gone = true; pr.rest = true; pr.restT = 0;
   } else if(pr.type === 'tp'){
     pr.specialUsed = true;
     explodeAt(x, y, 180, 110, 560, true);
     pr.gone = true; pr.rest = true; pr.restT = 0;
   }
 }
-/* Shared blast for the Bomb Turd and the TP roll's unroll burst: radial
-   damage with falloff, people in the radius are flattened, and blocks get
-   shoved away hard enough to bring towers down. */
-function explodeAt(x, y, radius, maxDmg, push, isPaper){
+/* Shared blast for the Bomb Turd, the TP roll's unroll burst and the
+   Christmas Ornament's shatter: radial damage with falloff, people in the
+   radius are flattened, and blocks get shoved away — hard enough to bring
+   towers down for the Bomb, just a nudge for the Ornament's mini blast. */
+function explodeAt(x, y, radius, maxDmg, push, isPaper, isGlitter){
   state.blocks.forEach(function(b){
     if(b.dead) return;
     var d = Math.hypot(b.x - x, b.y - y);
@@ -1501,6 +1523,13 @@ function explodeAt(x, y, radius, maxDmg, push, isPaper){
     tone(300, 70, 0.35, 'sine', 0.20); noiseBurst(0.35, 500, 0.26);
     addText(x, y - 54, 'UNROLLED! 🧻', '#ffffff', 28);
     state.shake = Math.max(state.shake, 10);
+  } else if(isGlitter){
+    burst(x, y, 26, ['#e23b3b', '#ffd94d', '#43a35f', '#ffffff', '#ffe9a8'], 430, 0.7, 550, 5);
+    burst(x, y, 10, ['#ffffff', '#fff6c9'], 240, 0.5, 300, 3);
+    sfx.glass();
+    tone(1500, 2400, 0.12, 'sine', 0.05);
+    addText(x, y - 54, 'SHATTER! 🎄', '#ffd94d', 26);
+    state.shake = Math.max(state.shake, 5);
   } else {
     burst(x, y, 30, ['#ffd94d', '#ff9d3c', '#e0483e', '#5a4632'], 520, 0.8, 500, 8);
     puff(x, y - 10, 7);
@@ -1620,11 +1649,14 @@ function step(dt){
     if(pr.y > H + 200){ pr.rest = true; }
   }
 
-  /* ---- diarrhea drops: fall straight down and splat whatever is under them ---- */
+  /* ---- drops: fall straight down and splat whatever is under them.
+         A dropped present bursts into a snow splat instead of a brown one,
+         but hits exactly as hard and scores exactly the same. ---- */
   if(state.drops.length){
     state.drops = state.drops.filter(function(d){
       d.vy += GRAV * dt;
       d.y += d.vy * dt;
+      var dCols = d.kind === 'present' ? ['#ffffff', '#eaf6ff', '#bfe3ff', '#9fd0f5'] : SPLAT_COLORS.concat(['#8a7a2a']);
       for(var di2 = 0; di2 < state.people.length; di2++){
         var dp = state.people[di2];
         if(dp.dead) continue;
@@ -1633,7 +1665,7 @@ function step(dt){
         var ddx = d.x - dcx, ddy = d.y - dcy;
         if(ddx * ddx + ddy * ddy < d.r * d.r){
           splatPerson(dp, 'direct');
-          burst(d.x, d.y, 14, SPLAT_COLORS.concat(['#8a7a2a']), 300, 0.7, 700, 7);
+          burst(d.x, d.y, 14, dCols, 300, 0.7, 700, 7);
           return false;
         }
       }
@@ -1643,13 +1675,13 @@ function step(dt){
         if(circleBox(d.x, d.y, d.r, bb).hit){
           damageBlock(bb, 60, d.x, d.y);
           sfx.splat();
-          burst(d.x, d.y, 12, SPLAT_COLORS.concat(['#8a7a2a']), 260, 0.6, 650, 6);
+          burst(d.x, d.y, 12, dCols, 260, 0.6, 650, 6);
           return false;
         }
       }
       if(d.y + d.r >= GROUND){
         sfx.splat();
-        burst(d.x, GROUND - 4, 12, SPLAT_COLORS.concat(['#8a7a2a']), 240, 0.6, 600, 6);
+        burst(d.x, GROUND - 4, 12, dCols, 240, 0.6, 600, 6);
         puff(d.x, GROUND - 10, 3);
         return false;
       }
@@ -2279,6 +2311,197 @@ function drawPumpkin(x, baseY, s){
   ctx.beginPath(); ctx.moveTo(0, -21); ctx.quadraticCurveTo(2, -27, 6, -28); ctx.stroke();
   ctx.restore();
 }
+function drawSanta(x, y, r){
+  /* The Christmas Santa: a jolly round fellow in a red suit with a white
+     beard, rosy cheeks and his hat flopped over one side. Drawn facing
+     the way he flies (+x), boots kicking out behind. */
+  ctx.save();
+  ctx.translate(x, y);
+  var u = r / 24;
+  ctx.scale(u, u);
+  /* little black boots kicking behind */
+  ctx.fillStyle = '#2b2b30';
+  ctx.beginPath(); ctx.ellipse(-13, 11, 6.5, 4.2, 0.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-6, 15, 6.5, 4.2, 0.2, 0, Math.PI * 2); ctx.fill();
+  /* round red body */
+  var sg = ctx.createLinearGradient(0, -16, 0, 18);
+  sg.addColorStop(0, '#d8402f'); sg.addColorStop(1, '#a01f16');
+  ctx.fillStyle = sg;
+  ctx.beginPath(); ctx.ellipse(0, 2, 16, 14.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,10,5,0.45)'; ctx.lineWidth = 1.4; ctx.stroke();
+  /* white fur trim down the front, then the belt with its gold buckle */
+  ctx.fillStyle = '#f7f3ea';
+  ctx.fillRect(-2.2, -7, 4.4, 14);
+  ctx.fillStyle = '#2b2b30';
+  ctx.fillRect(-15.6, 6.5, 31.2, 5);
+  ctx.fillStyle = '#f2c14e';
+  roundRect(-3.4, 6.1, 6.8, 5.8, 1.2); ctx.fill();
+  ctx.fillStyle = '#2b2b30';
+  roundRect(-1.7, 7.4, 3.4, 3.2, 0.8); ctx.fill();
+  /* head: a rosy round face at the front */
+  var hg2 = ctx.createRadialGradient(13, -13, 2, 14, -10, 9.5);
+  hg2.addColorStop(0, '#ffd9b0'); hg2.addColorStop(1, '#f0b183');
+  ctx.fillStyle = hg2;
+  ctx.beginPath(); ctx.arc(13.5, -9.5, 8.6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,60,20,0.35)'; ctx.lineWidth = 1.1; ctx.stroke();
+  /* the big white beard, a fluffy cloud under the face */
+  ctx.fillStyle = '#fbf8f2';
+  ctx.beginPath();
+  ctx.ellipse(15, -2.2, 7.8, 6.6, 0.2, 0, Math.PI * 2);
+  ctx.ellipse(10.2, -4.6, 5.4, 5.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(19.8, -4.2, 5.2, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  /* moustache over the beard */
+  ctx.beginPath(); ctx.ellipse(17.6, -8.4, 4.8, 2.2, 0.15, 0, Math.PI * 2); ctx.fill();
+  /* nose + one rosy cheek */
+  ctx.fillStyle = '#e88a6d';
+  ctx.beginPath(); ctx.arc(20.6, -10.6, 2.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(232,110,90,0.5)';
+  ctx.beginPath(); ctx.arc(11.2, -8.2, 2.7, 0, Math.PI * 2); ctx.fill();
+  /* merry eyes */
+  ctx.fillStyle = '#2a1808';
+  ctx.beginPath(); ctx.arc(14.6, -13.2, 1.5, 0, Math.PI * 2); ctx.arc(20, -13.8, 1.5, 0, Math.PI * 2); ctx.fill();
+  /* Santa hat: red floppy cap, white fur band, pom-pom on the droop */
+  ctx.fillStyle = '#c22f2f';
+  ctx.beginPath();
+  ctx.moveTo(5.5, -15.5);
+  ctx.quadraticCurveTo(8, -26.5, 19, -25.5);
+  ctx.quadraticCurveTo(27.5, -24.8, 26.8, -17);
+  ctx.quadraticCurveTo(26.4, -13.8, 22, -14);
+  ctx.lineTo(7, -14);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fbf8f2';
+  ctx.beginPath(); ctx.arc(26.8, -15.2, 3.7, 0, Math.PI * 2); ctx.fill(); /* pom-pom */
+  roundRect(4.6, -18.4, 17.8, 4.6, 2.3); ctx.fill(); /* fur band */
+  ctx.restore();
+}
+function drawOrnament(x, y, r){
+  /* A glass Christmas bauble: a glossy sphere in red, gold or green (the
+     colour cycles by level and shot, so a run of ornaments mixes them),
+     with a gold cap, a hanging loop and a bright glass highlight. */
+  var cols = [ ['#ff7a6e', '#c22f2f', '#8f1f1f'], ['#ffe066', '#f2c14e', '#c9930a'], ['#7ed492', '#43a35f', '#2e7d4f'] ];
+  var v = Math.abs(state.level * 7 + state.turdIndex) % 3;
+  var c = cols[v];
+  ctx.save();
+  ctx.translate(x, y);
+  var u = r / 19;
+  ctx.scale(u, u);
+  /* hanging loop */
+  ctx.strokeStyle = '#c9930a'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(0, -20.5, 3.6, 0, Math.PI * 2); ctx.stroke();
+  /* gold cap the loop hangs from */
+  var cg = ctx.createLinearGradient(-5, 0, 5, 0);
+  cg.addColorStop(0, '#c9930a'); cg.addColorStop(0.5, '#ffd94d'); cg.addColorStop(1, '#a87c2a');
+  ctx.fillStyle = cg;
+  roundRect(-5.5, -18.5, 11, 6, 1.5); ctx.fill();
+  ctx.strokeStyle = 'rgba(120,80,5,0.55)'; ctx.lineWidth = 1;
+  roundRect(-5.5, -18.5, 11, 6, 1.5); ctx.stroke();
+  /* the glass sphere */
+  var og = ctx.createRadialGradient(-6, -6, 2, 0, 2, 19);
+  og.addColorStop(0, c[0]); og.addColorStop(0.55, c[1]); og.addColorStop(1, c[2]);
+  ctx.fillStyle = og;
+  ctx.beginPath(); ctx.arc(0, 2, 17, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(60,20,10,0.35)'; ctx.lineWidth = 1.2; ctx.stroke();
+  /* glossy highlight + a little glitter sparkle */
+  ctx.fillStyle = 'rgba(255,255,255,0.8)';
+  ctx.beginPath(); ctx.ellipse(-6.5, -4.5, 5, 3.1, -0.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.beginPath(); ctx.ellipse(4, 11, 6.5, 2.8, 0.4, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(8, -8); ctx.lineTo(8, -2.5);
+  ctx.moveTo(5.2, -5.2); ctx.lineTo(10.8, -5.2);
+  ctx.stroke();
+  ctx.restore();
+}
+function presentBox(cx, cy, s, v){
+  /* A wrapped present centred on (cx, cy): coloured box and lid, a ribbon
+     cross and a bow on top. v picks the wrapping colour. */
+  var cols = ['#c22f2f', '#2e7d4f', '#2f5fc2', '#d9a441'];
+  var dark = ['#8f1f1f', '#1f5c38', '#1f3f85', '#a87c2a'];
+  var rib  = ['#ffd94d', '#ffd94d', '#f4f1ea', '#b23a2e'];
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  ctx.fillStyle = cols[v % 4];
+  roundRect(-15, -10, 30, 21, 2.5); ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1.2;
+  roundRect(-15, -10, 30, 21, 2.5); ctx.stroke();
+  ctx.fillStyle = dark[v % 4];
+  roundRect(-16.5, -13.5, 33, 6.5, 2.5); ctx.fill(); /* lid */
+  ctx.fillStyle = rib[v % 4];
+  ctx.fillRect(-2.6, -13.5, 5.2, 24.5); /* ribbon down the front */
+  ctx.fillRect(-16.5, -12.2, 33, 3.4);  /* ribbon across the lid */
+  /* bow: two loops and a knot */
+  ctx.strokeStyle = rib[v % 4]; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.ellipse(-4.6, -16.4, 4.4, 2.6, -0.5, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(4.6, -16.4, 4.4, 2.6, 0.5, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = rib[v % 4];
+  ctx.beginPath(); ctx.arc(0, -15.6, 2.2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function drawPresent(x, baseY, s, v){
+  /* A wrapped present resting on a surface — soft shadow, then the box.
+     baseY is the surface it sits on. */
+  ctx.save();
+  ctx.translate(x, baseY);
+  ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(46,33,10,0.28)';
+  ctx.beginPath(); ctx.ellipse(0, 2, 19, 4, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  presentBox(x, baseY - 11 * s, s, v);
+}
+function drawTree(x, baseY, s){
+  /* A small Christmas tree: brown trunk, three tiers of snowy green, a
+     gold star on top and a few bright baubles. baseY is the surface it
+     stands on. */
+  ctx.save();
+  ctx.translate(x, baseY);
+  ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(46,33,10,0.28)';
+  ctx.beginPath(); ctx.ellipse(0, 2, 17, 4, 0, 0, Math.PI * 2); ctx.fill();
+  /* trunk */
+  ctx.fillStyle = '#6e4520';
+  ctx.fillRect(-3.5, -10, 7, 10);
+  /* three green tiers, widest at the bottom */
+  var tiers = [ [-8, -31, 19], [-23, -45, 15], [-37, -57, 11] ];
+  for(var ti2 = 0; ti2 < 3; ti2++){
+    var tY = tiers[ti2][0], bY = tiers[ti2][1], hw = tiers[ti2][2];
+    var tg = ctx.createLinearGradient(0, bY, 0, tY);
+    tg.addColorStop(0, '#2e7d4f'); tg.addColorStop(1, '#1f5c38');
+    ctx.fillStyle = tg;
+    ctx.beginPath();
+    ctx.moveTo(-hw, tY);
+    ctx.quadraticCurveTo(-hw * 0.35, bY + 6, 0, bY);
+    ctx.quadraticCurveTo(hw * 0.35, bY + 6, hw, tY);
+    ctx.quadraticCurveTo(0, tY + 5, -hw, tY);
+    ctx.closePath(); ctx.fill();
+    /* snow dusting along the tier's lower edge */
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath(); ctx.ellipse(-hw * 0.55, tY + 0.5, hw * 0.3, 1.9, 0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(hw * 0.5, tY + 0.8, hw * 0.34, 1.9, -0.2, 0, Math.PI * 2); ctx.fill();
+  }
+  /* baubles */
+  var baub = [ [-9, -20, '#e23b3b'], [7, -16, '#ffd94d'], [0, -27, '#7ec3ee'], [-6, -34, '#ffd94d'], [6, -31, '#e23b3b'], [0, -44, '#e88ad0'] ];
+  for(var bi = 0; bi < baub.length; bi++){
+    ctx.fillStyle = baub[bi][2];
+    ctx.beginPath(); ctx.arc(baub[bi][0], baub[bi][1], 2.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.beginPath(); ctx.arc(baub[bi][0] - 0.8, baub[bi][1] - 0.8, 0.8, 0, Math.PI * 2); ctx.fill();
+  }
+  /* gold star on top */
+  ctx.fillStyle = '#ffd94d';
+  ctx.strokeStyle = 'rgba(160,110,10,0.6)'; ctx.lineWidth = 0.8;
+  ctx.beginPath();
+  for(var spi = 0; spi < 10; spi++){
+    var sa = -Math.PI / 2 + spi * Math.PI / 5;
+    var srad = spi % 2 === 0 ? 6 : 2.6;
+    var sxp = Math.cos(sa) * srad, syp = -60 + Math.sin(sa) * srad;
+    if(spi === 0) ctx.moveTo(sxp, syp); else ctx.lineTo(sxp, syp);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
 function drawPerson(p){
   var x = p.x, feet = p.y;
   if(p.dead){
@@ -2412,20 +2635,20 @@ function drawPerson(p){
     ctx.beginPath(); ctx.arc(x, headY - 3, headR, Math.PI, Math.PI * 2); ctx.fill();
     ctx.fillRect(x - headR, headY - 4.5, headR * 2, 3);
   }
-  /* Thanksgiving: a pilgrim hat on every head — wide black brim, tall
-     crown and a gold buckle, worn over whatever hair they had */
-  ctx.fillStyle = '#2a2521';
-  roundRect(x - headR * 0.60, headY - headR - 8, headR * 1.2, 10.5, 2.5); ctx.fill(); /* crown */
-  ctx.fillStyle = 'rgba(255,255,255,0.14)';
-  roundRect(x - headR * 0.60, headY - headR - 8, headR * 1.2, 3.2, 1.6); ctx.fill(); /* crown top light */
-  ctx.fillStyle = '#2a2521';
-  roundRect(x - headR - 4.5, headY - headR + 1, (headR + 4.5) * 2, 4.4, 2.2); ctx.fill(); /* brim */
-  ctx.fillStyle = '#7a4a21';
-  ctx.fillRect(x - headR * 0.60, headY - headR + 0.4, headR * 1.2, 2.6); /* hat band */
-  ctx.fillStyle = '#e8b13a';
-  roundRect(x - 3.6, headY - headR - 0.6, 7.2, 5.2, 1.2); ctx.fill(); /* gold buckle */
-  ctx.fillStyle = '#2a2521';
-  roundRect(x - 1.8, headY - headR + 0.3, 3.6, 3.4, 0.8); ctx.fill();
+  /* Christmas: a Santa hat on every head — red floppy cap, white fur
+     brim and a pom-pom on the droop, worn over whatever hair they had */
+  ctx.fillStyle = '#c22f2f';
+  ctx.beginPath();
+  ctx.moveTo(x - headR + 1.5, headY - headR - 1);
+  ctx.quadraticCurveTo(x - 3, headY - headR - 15, x + headR * 0.5, headY - headR - 12.5);
+  ctx.quadraticCurveTo(x + headR + 3.5, headY - headR - 9, x + headR + 2.5, headY - headR + 0.5);
+  ctx.quadraticCurveTo(x + headR + 1, headY - headR - 3, x + headR - 1.5, headY - headR - 1);
+  ctx.closePath(); ctx.fill(); /* floppy cap, drooping to the right */
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.beginPath(); ctx.ellipse(x - 2, headY - headR - 8, 6.5, 3.4, -0.5, 0, Math.PI * 2); ctx.fill(); /* cap sheen */
+  ctx.fillStyle = '#fbf8f2';
+  ctx.beginPath(); ctx.arc(x + headR + 2.5, headY - headR + 2, 4.3, 0, Math.PI * 2); ctx.fill(); /* pom-pom */
+  roundRect(x - headR - 1.5, headY - headR - 1.5, (headR + 1.5) * 2, 5.5, 2.75); ctx.fill(); /* fur brim */
   /* face */
   ctx.fillStyle = '#222';
   var blink = (p.blink % 3.4) > 3.15;
@@ -3021,20 +3244,18 @@ function draw(){
     ctx.fill();
   }
 
-  /* Thanksgiving dressing on every level: pumpkins resting on the grass
-     and a scatter of fallen autumn leaves along the ground line */
-  drawPumpkin(88, GROUND + 2, 0.95);
-  drawPumpkin(316, GROUND + 2, 0.62);
-  drawPumpkin(486, GROUND + 2, 0.78);
-  drawPumpkin(1238, GROUND + 2, 1.0);
-  var fallCols = ['#e8762a', '#c93b2a', '#e8a13a', '#b5541e'];
-  for(var fli = 0; fli < 26; fli++){
-    var flx = hash(fli * 5.37 + 2) * W, fly = GROUND + 3 + hash(fli * 8.91) * 9;
-    ctx.save();
-    ctx.translate(flx, fly); ctx.rotate(hash(fli * 3.3) * Math.PI);
-    ctx.fillStyle = fallCols[fli % 4]; ctx.globalAlpha = 0.8;
-    ctx.beginPath(); ctx.ellipse(0, 0, 5.5, 2.6, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+  /* Christmas dressing on every level: wrapped presents and little
+     Christmas trees resting on the grass, and soft patches of snow
+     dusted along the ground line */
+  drawPresent(88, GROUND + 2, 0.95, 0);
+  drawTree(316, GROUND + 2, 0.85);
+  drawPresent(486, GROUND + 2, 0.78, 2);
+  drawTree(1238, GROUND + 2, 1.0);
+  ctx.fillStyle = '#ffffff';
+  for(var sni = 0; sni < 26; sni++){
+    var snx = hash(sni * 5.37 + 2) * W, sny = GROUND + 3 + hash(sni * 8.91) * 9;
+    ctx.globalAlpha = 0.30 + hash(sni * 3.3) * 0.3;
+    ctx.beginPath(); ctx.ellipse(snx, sny, 6 + hash(sni * 7.1) * 7, 2.4, 0, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
 
@@ -3077,16 +3298,18 @@ function draw(){
 
   /* blocks & people */
   state.blocks.forEach(drawBlock);
-  /* …and a pumpkin perched on the fort: the two highest settled blocks in
-     the fort's half of the field get one each (recomputed every frame, so
-     a pumpkin always sits on a real block top) */
+  /* …and Christmas decor perched on the fort: the two highest settled
+     blocks in the fort's half of the field get one each — a little tree
+     on the first, a wrapped present on the second (recomputed every
+     frame, so the decor always sits on a real block top) */
   var fortTops = state.blocks.filter(function(b){ return !b.dead && b.settled && b.x > 620; });
   fortTops.sort(function(a, b){ return (a.y - a.h / 2) - (b.y - b.h / 2); });
   var perched = 0;
   for(var fti = 0; fti < fortTops.length && perched < 2; fti++){
     var fb = fortTops[fti];
     if(perched > 0 && Math.abs(fb.x - fortTops[0].x) < 170) continue;
-    drawPumpkin(fb.x, fb.y - fb.h / 2 + 2, 0.55);
+    if(perched === 0) drawTree(fb.x, fb.y - fb.h / 2 + 2, 0.62);
+    else drawPresent(fb.x, fb.y - fb.h / 2 + 2, 0.8, 1);
     perched++;
   }
   state.people.forEach(drawPerson);
@@ -3126,6 +3349,8 @@ function draw(){
       else if(pr.type === 'fire') ctx.fillStyle = 'rgba(255,' + (120 + Math.floor(f * 60)) + ',40,' + f * 0.45 + ')';
       else if(pr.type === 'ice') ctx.fillStyle = 'rgba(190,232,250,' + f * 0.45 + ')';
       else if(pr.type === 'turkey') ctx.fillStyle = 'rgba(201,106,30,' + f * 0.42 + ')';
+      else if(pr.type === 'santa') ctx.fillStyle = 'rgba(240,248,255,' + f * 0.5 + ')';
+      else if(pr.type === 'ornament') ctx.fillStyle = 'rgba(255,217,77,' + f * 0.5 + ')';
       else ctx.fillStyle = i % 3 === 2
         ? 'rgba(140,160,80,' + f * 0.35 + ')'
         : 'rgba(110,72,34,' + f * 0.34 + ')';
@@ -3148,14 +3373,16 @@ function draw(){
         if(pr.rest) ctx.globalAlpha = Math.max(0, 1.4 - pr.restT) / 1.4;
         if(pr.type === 'tp') drawTPRoll(pr.x, pr.y, pr.r);
         else if(pr.type === 'turkey') drawTurkey(pr.x, pr.y, pr.r);
+        else if(pr.type === 'santa') drawSanta(pr.x, pr.y, pr.r);
+        else if(pr.type === 'ornament') drawOrnament(pr.x, pr.y, pr.r);
         else drawPoop(pr.x, pr.y, pr.r, true, pr.type);
         ctx.restore();
       }
-      if(pr.flying && (pr.type === 'squirter' || pr.type === 'turkey') && !pr.dropped){
+      if(pr.flying && (pr.type === 'squirter' || pr.type === 'turkey' || pr.type === 'santa') && !pr.dropped){
         ctx.font = '600 15px Trebuchet MS, sans-serif';
         ctx.fillStyle = 'rgba(46,33,24,0.7)';
         ctx.textAlign = 'center';
-        ctx.fillText(pr.type === 'turkey' ? 'tap — the turkey poops! 🦃' : 'tap to drop diarrhea! 💩', pr.x, pr.y - pr.r - 16);
+        ctx.fillText(pr.type === 'turkey' ? 'tap — the turkey poops! 🦃' : pr.type === 'santa' ? 'tap — Santa drops a present! 🎅' : 'tap to drop diarrhea! 💩', pr.x, pr.y - pr.r - 16);
       } else if(pr.flying && !pr.boosted){
         ctx.font = '600 15px Trebuchet MS, sans-serif';
         ctx.fillStyle = 'rgba(46,33,24,0.65)';
@@ -3165,8 +3392,17 @@ function draw(){
     }
   }
 
-  /* falling diarrhea drops: wobbling runny blobs on their way down */
+  /* falling drops: wobbling runny blobs for the Dropper and the Turkey —
+     a tumbling wrapped present when Santa dropped it */
   state.drops.forEach(function(d){
+    if(d.kind === 'present'){
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(Math.sin(state.time * 9 + d.y * 0.04) * 0.35);
+      presentBox(0, 0, 0.85, d.v || 0);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(d.x, d.y);
     var wob = Math.sin(state.time * 22 + d.y * 0.05) * 0.12;
@@ -3220,6 +3456,8 @@ function draw(){
     if(!aiming){
       if(pr.type === 'tp') drawTPRoll(pr.x, pr.y, pr.r);
       else if(pr.type === 'turkey') drawTurkey(pr.x, pr.y, pr.r);
+      else if(pr.type === 'santa') drawSanta(pr.x, pr.y, pr.r);
+      else if(pr.type === 'ornament') drawOrnament(pr.x, pr.y, pr.r);
       else drawPoop(pr.x, pr.y, pr.r, true, pr.type);
     }
   }
@@ -3258,21 +3496,27 @@ function draw(){
   });
   ctx.globalAlpha = 1;
 
-  /* Thanksgiving: autumn leaves forever drifting down over the field —
-     each leaf falls at its own speed, sways as it goes and tumbles */
-  var leafCols = ['#e8762a', '#c93b2a', '#e8a13a', '#b5541e', '#d9b13a'];
-  for(var lfi = 0; lfi < 16; lfi++){
-    var lseed = lfi * 7.77 + 3;
-    var lx = hash(lseed) * W + Math.sin(state.time * 0.8 + lfi * 2.3) * 30;
-    var ly = ((hash(lseed * 1.31) * (H + 60) + state.time * (24 + hash(lseed * 2.17) * 30)) % (H + 60)) - 30;
+  /* Christmas: snowflakes forever drifting down over the field — each
+     flake falls at its own speed, sways as it goes and turns slowly */
+  for(var sfi = 0; sfi < 22; sfi++){
+    var sseed = sfi * 7.77 + 3;
+    var sx2 = hash(sseed) * W + Math.sin(state.time * 0.6 + sfi * 2.3) * 26;
+    var sy2 = ((hash(sseed * 1.31) * (H + 60) + state.time * (20 + hash(sseed * 2.17) * 26)) % (H + 60)) - 30;
+    var sr = 3.5 + hash(sseed * 4.3) * 4.5;
     ctx.save();
-    ctx.translate(lx, ly);
-    ctx.rotate(state.time * (0.7 + hash(lseed * 3.7) * 0.9) + lfi * 1.3);
-    ctx.globalAlpha = 0.88;
-    ctx.fillStyle = leafCols[lfi % leafCols.length];
-    ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.6, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(90,40,10,0.55)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(8.5, 0); ctx.stroke();
+    ctx.translate(sx2, sy2);
+    ctx.rotate(state.time * (0.25 + hash(sseed * 3.7) * 0.4) + sfi * 1.3);
+    ctx.globalAlpha = 0.5 + hash(sseed * 5.9) * 0.45;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for(var arm = 0; arm < 3; arm++){
+      var aa = arm * Math.PI / 3;
+      ctx.moveTo(-Math.cos(aa) * sr, -Math.sin(aa) * sr);
+      ctx.lineTo(Math.cos(aa) * sr, Math.sin(aa) * sr);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(0, 0, 1.3, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   ctx.globalAlpha = 1;
@@ -3325,7 +3569,7 @@ function frame(ts){
   var dt = Math.min(0.033, (ts - lastT) / 1000 || 0.016);
   lastT = ts;
   state.cloudT += dt;
-  if(state.mode !== 'paused' && state.mode !== 'menu'){ step(dt); tickTurd26(dt); tickTurkey26(dt); }
+  if(state.mode !== 'paused' && state.mode !== 'menu'){ step(dt); tickTurd26(dt); tickTurkey26(dt); tickXmas26(dt); }
   else state.time += dt;
   updateCam(dt);
   draw();
@@ -3411,26 +3655,30 @@ cv.addEventListener('pointercancel', endDrag);
 
 /* The Diarrhea Dropper's party trick: a splat of diarrhea drops straight
    down out of the flying turd onto whatever is below it, and the turd
-   itself kicks up a touch and flies on. One drop per flight. */
+   itself kicks up a touch and flies on. One drop per flight. Santa drops
+   a wrapped present instead of a splat — same straight-down fall, same
+   kick up, and it bursts into a snow splat when it lands. */
 function dropSplat(){
   var pr = state.projectile;
   if(!pr || pr.dropped) return;
   pr.dropped = true;
-  state.drops.push({ x: pr.x, y: pr.y + pr.r * 0.7, vy: 40, r: 13 });
+  var isSanta = pr.type === 'santa';
+  state.drops.push({ x: pr.x, y: pr.y + pr.r * 0.7, vy: 40, r: 13, kind: isSanta ? 'present' : 'splat', v: Math.floor(Math.random() * 4) });
   pr.vy -= 60;
   tone(520, 110, 0.25, 'sawtooth', 0.10);
   noiseBurst(0.2, 600, 0.18);
-  addText(pr.x, pr.y - 46, pr.type === 'turkey' ? 'GOBBLE SPLAT! 🦃' : 'SPLAT DROP! 💩', '#c9d64f', 24);
-  burst(pr.x, pr.y + pr.r * 0.5, 5, ['#8a7a2a', '#6e5a1f'], 120, 0.4, 300, 5);
+  addText(pr.x, pr.y - 46, pr.type === 'turkey' ? 'GOBBLE SPLAT! 🦃' : isSanta ? 'PRESENT DROP! 🎁' : 'SPLAT DROP! 💩', isSanta ? '#bfe3ff' : '#c9d64f', 24);
+  burst(pr.x, pr.y + pr.r * 0.5, 5, isSanta ? ['#ffffff', '#cfe8ff', '#e23b3b'] : ['#8a7a2a', '#6e5a1f'], 120, 0.4, 300, 5);
 }
 /* One mid-flight tap does the turd's special move: the Dropper drops its
    splat first (and can still fart-boost on a later tap); every other turd
    goes straight to the fart boost. The Thanksgiving Turkey poops the same
-   way — one splat drop per flight, then it can fart-boost too. */
+   way and the Christmas Santa drops a present the same way — one drop
+   per flight, then they can fart-boost too. */
 function midFlightTap(){
   var pr = state.projectile;
   if(!pr || !pr.flying || pr.rest) return;
-  if((pr.type === 'squirter' || pr.type === 'turkey') && !pr.dropped){ dropSplat(); return; }
+  if((pr.type === 'squirter' || pr.type === 'turkey' || pr.type === 'santa') && !pr.dropped){ dropSplat(); return; }
   if(!pr.boosted) fartBoost();
 }
 function fartBoost(){
@@ -3481,7 +3729,7 @@ function buildLevelGrid(){
           shopNote('World 2 is locked — 50 space levels across 5 planets, part of the Whole Game on sale in the shop below. 🚀');
           return;
         }
-        if(idx >= state.unlocked && !state.turd26Active && !state.turkey26Active){
+        if(idx >= state.unlocked && !state.turd26Active && !state.turkey26Active && !state.xmas26Active){
           shopNote('Level ' + (idx + 1) + ' is locked — clear level ' + idx + ' first, or use Skip Level / 10 Levels in the shop below. ⏭');
           return;
         }
@@ -3505,7 +3753,9 @@ function startLevel(idx, resetTotal){
   hideOverlays();
   buildLevel(idx);
   updateHUD();
-  if(idx === 0) flashTip('🦃 Happy Thanksgiving! The FREE Turkey turd is in your lineup — launch it, then tap mid-flight and it poops a splat straight down!');
+  if(idx === 0) flashTip('🎄 Merry Christmas! The FREE Turkey turd is in your lineup — launch it, then tap mid-flight and it poops a splat straight down!');
+  if(idx === 1) flashTip('🎅 New FREE turd: the Christmas Santa! Launch it, then tap mid-flight and it drops a wrapped present that bursts into a snow splat!');
+  if(idx === 2) flashTip('🎄 New FREE turd: the Christmas Ornament! It shatters on impact in a mini glitter blast — weaker than a Bomb, but free for everyone!');
   if(idx === 14) flashTip('New turd earned: the Fire Turd! 🔥 It sets nearby wood ablaze on impact — watch it burn away!');
   if(idx === 29) flashTip('New turd earned: the Ice Turd! 🧊 Frozen blocks shatter on the next hit, and frozen people stop still!');
   if(idx === 37) flashTip('New turd earned: the Diarrhea Dropper! Launch it, then tap again mid-flight to drop a splat straight down! 💩');
@@ -3600,7 +3850,10 @@ document.getElementById('resumeBtn').addEventListener('click', function(){ setPa
    TURKEY26: the Thanksgiving twin of TURD26 — same full unlock, same rules,
    but 60 minutes of playtime, tracked on its own separate device keys so
    the two trials are fully independent. The Turkey turd itself stays free
-   for everyone either way; this code is just the trial on top of it. */
+   for everyone either way; this code is just the trial on top of it.
+   XMAS26: the Christmas twin of TURKEY26 — same 60 minutes of full unlock,
+   same one-time rules, on its own separate device keys again. The Santa
+   turd itself stays free for everyone either way, just like the Turkey. */
 function promoMsg(text, ok){
   var m = document.getElementById('promoMsg');
   if(!m) return;
@@ -3706,6 +3959,54 @@ function applyTurkey26(){
   promoMsg('TURKEY26 active! 🦃 Everything is unlocked for 60:00 of playtime — the clock only runs while you play. One-time code: it can\u2019t be used again on this device.', true);
   flashTip('TURKEY26: full unlock for 60:00 of playtime! 🦃');
 }
+/* XMAS26 mirrors TURKEY26 exactly, but keeps its own device keys
+   (at_xmas26_*) so the Christmas trial never touches the others. */
+function refreshXmas26Chip(){
+  var chip = document.getElementById('xmas26Stat');
+  var t = document.getElementById('xmas26Time');
+  if(chip) chip.hidden = !state.xmas26Active;
+  if(t) t.textContent = turd26Clock(state.xmas26Left);
+}
+function saveXmas26(){
+  lsSet('at_xmas26_used', state.xmas26Used ? '1' : '0');
+  lsSet('at_xmas26_left', String(Math.max(0, Math.ceil(state.xmas26Left))));
+}
+function expireXmas26(){
+  state.xmas26Active = false;
+  state.xmas26Left = 0;
+  saveXmas26();
+  refreshXmas26Chip();
+  buildLevelGrid();
+  refreshShop();
+  flashTip('⏰ XMAS26 time is up — the full unlock has locked again.');
+  if(state.level >= 50 || state.level >= state.unlocked){
+    state.mode = 'menu';
+    buildLevelGrid();
+    showOverlay('startOverlay');
+    shopNote('⏰ Your XMAS26 trial ran out — the full unlock locked again. The Whole Game is on sale below if you want it for keeps!');
+  }
+}
+var xmas26SaveT = 0;
+function tickXmas26(dt){
+  if(!state.xmas26Active) return;
+  state.xmas26Left -= dt;
+  xmas26SaveT += dt;
+  if(xmas26SaveT >= 1){ xmas26SaveT = 0; saveXmas26(); }
+  refreshXmas26Chip();
+  if(state.xmas26Left <= 0) expireXmas26();
+}
+function applyXmas26(){
+  state.xmas26Used = true;
+  state.xmas26Active = true;
+  state.xmas26Left = 60 * 60;
+  saveXmas26();
+  refreshXmas26Chip();
+  buildLevelGrid();
+  refreshShop();
+  if(state.mode === 'menu'){ buildLevel(state.level); state.mode = 'menu'; }
+  promoMsg('XMAS26 active! 🎄 Everything is unlocked for 60:00 of playtime — the clock only runs while you play. One-time code: it can\u2019t be used again on this device.', true);
+  flashTip('XMAS26: full unlock for 60:00 of playtime! 🎅');
+}
 function applyMasterUnlock(silent){
   state.masterUnlocked = true;
   state.every26 = true;
@@ -3739,6 +4040,13 @@ function tryPromo(){
     if(state.turkey26Active){ promoMsg('TURKEY26 is already running — ' + turd26Clock(state.turkey26Left) + ' of full unlock left. Go play! 🦃', true); return; }
     if(state.turkey26Used){ promoMsg('TURKEY26 was already used on this device — it\u2019s a one-time code and won\u2019t work again.', false); return; }
     applyTurkey26();
+    sfx.win();
+    burst(640, 260, 30, ['#ffe066', '#ff9d5c', '#8fbf62'], 380, 1.0, 500, 7);
+  } else if(code === 'XMAS26'){
+    if(state.masterUnlocked){ promoMsg('Everything is already unlocked for keeps on this device — no trial needed! 🎉', true); return; }
+    if(state.xmas26Active){ promoMsg('XMAS26 is already running — ' + turd26Clock(state.xmas26Left) + ' of full unlock left. Go play! 🎅', true); return; }
+    if(state.xmas26Used){ promoMsg('XMAS26 was already used on this device — it\u2019s a one-time code and won\u2019t work again.', false); return; }
+    applyXmas26();
     sfx.win();
     burst(640, 260, 30, ['#ffe066', '#ff9d5c', '#8fbf62'], 380, 1.0, 500, 7);
   } else {
@@ -3799,10 +4107,10 @@ function shopNote(text){
   if(m) m.textContent = text;
 }
 function fullAccess(){
-  return !!(state.masterUnlocked || state.turd26Active || state.turkey26Active);
+  return !!(state.masterUnlocked || state.turd26Active || state.turkey26Active || state.xmas26Active);
 }
 function world2Open(){
-  return !!(state.world2Unlocked || state.every26 || state.turd26Active || state.turkey26Active);
+  return !!(state.world2Unlocked || state.every26 || state.turd26Active || state.turkey26Active || state.xmas26Active);
 }
 function canPlay(idx){
   if(fullAccess()) return true;
@@ -3832,15 +4140,17 @@ function refreshArsenal(){
     { t: 'chonk',    name: 'Chonk',             desc: 'Big and heavy — hits about twice as hard.', unlock: 'In the rotation from Level 2' },
     { t: 'squirter', name: 'Diarrhea Dropper',  desc: 'Tap again mid-flight to drop a splat straight down.', unlock: 'Earned at Level 38' },
     { t: 'turkey',   name: 'Thanksgiving Turkey', desc: TURD_INFO.turkey.desc, unlock: 'FREE for everyone — Happy Thanksgiving! 🦃' },
+    { t: 'santa',    name: 'Christmas Santa', desc: TURD_INFO.santa.desc, unlock: 'FREE for everyone — Merry Christmas! 🎅' },
+    { t: 'ornament', name: 'Christmas Ornament', desc: TURD_INFO.ornament.desc, unlock: 'FREE for everyone — Merry Christmas! 🎄' },
     { t: 'fire',     name: 'Fire Turd',         desc: TURD_INFO.fire.desc,   unlock: 'Earned at Level 15' },
     { t: 'ice',      name: 'Ice Turd',          desc: TURD_INFO.ice.desc,    unlock: 'Earned at Level 30' },
     { t: 'bouncy',   name: 'Bouncy Turd',       desc: TURD_INFO.bouncy.desc, unlock: 'Earned at Level 55' },
     { t: 'bomb',     name: 'Bomb Turd',         desc: TURD_INFO.bomb.desc,   unlock: 'Earned at Level 75' },
-    { t: 'mega',     name: 'Mega Turd',         desc: 'The biggest splat of all — pure demolition.', unlock: 'Whole Game · EVERY26 · TURD26 / TURKEY26 trial' },
+    { t: 'mega',     name: 'Mega Turd',         desc: 'The biggest splat of all — pure demolition.', unlock: 'Whole Game · EVERY26 · TURD26 / TURKEY26 / XMAS26 trial' },
     { t: 'tp',       name: 'Toilet Paper Roll', desc: TURD_INFO.tp.desc,     unlock: 'Earned at Level 100 — the final level\u2019s last shot' }
   ];
   rows.forEach(function(r){
-    var owned = r.t === 'mega' ? (state.masterUnlocked || state.turd26Active || state.turkey26Active) : turdUnlocked(r.t);
+    var owned = r.t === 'mega' ? (state.masterUnlocked || state.turd26Active || state.turkey26Active || state.xmas26Active) : turdUnlocked(r.t);
     var row = document.createElement('div');
     row.className = 'arow' + (owned ? '' : ' locked');
     var em = document.createElement('span'); em.className = 'aemoji'; em.textContent = TURD[r.t].emoji;
@@ -4355,6 +4665,11 @@ if(lsGet('at_turkey26_used') === '1'){
   var tk26Left = parseFloat(lsGet('at_turkey26_left') || '0');
   if(!isNaN(tk26Left) && tk26Left > 0){ state.turkey26Left = tk26Left; state.turkey26Active = true; }
 }
+if(lsGet('at_xmas26_used') === '1'){
+  state.xmas26Used = true;
+  var xm26Left = parseFloat(lsGet('at_xmas26_left') || '0');
+  if(!isNaN(xm26Left) && xm26Left > 0){ state.xmas26Left = xm26Left; state.xmas26Active = true; }
+}
 buildLevel(0);
 buildLevelGrid();
 state.mode = 'menu';
@@ -4362,9 +4677,11 @@ handlePurchaseReturn();
 refreshShop();
 refreshTurd26Chip();
 refreshTurkey26Chip();
+refreshXmas26Chip();
 if(state.masterUnlocked) promoMsg('Full access on this device — every turd type unlocked, Toilet Paper Roll included! 🎉', true);
 else if(state.turd26Active) promoMsg('TURD26 trial running — ' + turd26Clock(state.turd26Left) + ' of full unlock left. The clock only runs while you play! 🎉', true);
 else if(state.turkey26Active) promoMsg('TURKEY26 trial running — ' + turd26Clock(state.turkey26Left) + ' of full unlock left. The clock only runs while you play! 🦃', true);
+else if(state.xmas26Active) promoMsg('XMAS26 trial running — ' + turd26Clock(state.xmas26Left) + ' of full unlock left. The clock only runs while you play! 🎄', true);
 initSocial();
 updateHUD();
 </script>
