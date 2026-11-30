@@ -85,10 +85,43 @@
       .kid-card .days { font-family: var(--font-display); margin-top: 0.5rem; font-size: 2.25rem; font-weight: 800; line-height: 1.1; }
       .kid-card .meta { font-size: 0.875rem; color: var(--dim); margin: 0.15rem 0 0; }
 
+      /* ---------- christmas countdown ---------- */
+      .xmas-count {
+        margin-top: 0.75rem; border-radius: 1.5rem; padding: 1rem; text-align: center;
+        border: 1px solid #2f7d5b; background: linear-gradient(160deg, #173d2e, #32204d 78%);
+        box-shadow: 0 14px 30px rgba(0,0,0,0.3);
+      }
+      .xmas-count .xmas-head {
+        display: flex; align-items: center; justify-content: center; gap: 0.5rem; flex-wrap: wrap;
+        font-family: var(--font-display); font-size: 1.375rem; font-weight: 800; margin: 0;
+      }
+      .xmas-count .xmas-date { margin: 0.25rem 0 0; font-size: 0.9375rem; color: var(--gold-soft); font-weight: 700; }
+      .xmas-units { margin-top: 0.875rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+      .xmas-unit {
+        border-radius: 1rem; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.12);
+        padding: 0.625rem 0.25rem 0.5rem; box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
+      }
+      .xmas-unit .num {
+        display: block; font-family: var(--font-display); font-size: 1.875rem; font-weight: 800; line-height: 1.1;
+        font-variant-numeric: tabular-nums; color: #fff;
+      }
+      .xmas-unit .lab {
+        display: block; margin-top: 0.125rem; font-family: var(--font-display); font-size: 0.6875rem;
+        font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim);
+      }
+      .xmas-unit.d .num { color: var(--gold); }
+      .xmas-unit.h .num { color: var(--accent); }
+      .xmas-unit.m .num { color: var(--mint); }
+      .xmas-unit.s .num { color: var(--blue); }
+      .xmas-count .xmas-foot { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--dim); }
+      .xmas-count .xmas-today {
+        margin-top: 0.75rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--gold);
+      }
+
       /* ---------- wishlist ---------- */
-      #wishlist { margin-top: 2rem; scroll-margin-top: 1rem; }
-      #wishlist h2 { font-size: 1.875rem; font-weight: 800; margin: 0; }
-      #wishlist .intro { margin-top: 0.25rem; color: var(--dim); }
+      #wishlist, #christmas { margin-top: 2rem; scroll-margin-top: 1rem; }
+      #wishlist h2, #christmas h2 { font-size: 1.875rem; font-weight: 800; margin: 0; }
+      #wishlist .intro, #christmas .intro { margin-top: 0.25rem; color: var(--dim); }
       .sync-note { margin-top: 0.35rem; font-size: 0.85rem; font-weight: 700; color: var(--gold-soft); min-height: 1.2em; }
       .wish-form { margin-top: 1rem; display: flex; gap: 0.5rem; }
       .wish-input {
@@ -483,6 +516,20 @@
       <!-- All countdowns / kid picker -->
       <section aria-label="Birthday countdowns" class="count-grid" id="count-grid"></section>
 
+      <!-- Countdown to Christmas -->
+      <section class="xmas-count" aria-label="Countdown to Christmas">
+        <p class="xmas-head"><span aria-hidden="true">🎄</span><span>Countdown to Christmas!</span><span aria-hidden="true">🎅</span></p>
+        <p class="xmas-date" id="xmas-count-date">Christmas Day is coming…</p>
+        <div class="xmas-units" id="xmas-units" role="timer" aria-label="Time left until Christmas morning">
+          <div class="xmas-unit d"><span class="num" id="xmas-d">–</span><span class="lab">Days</span></div>
+          <div class="xmas-unit h"><span class="num" id="xmas-h">–</span><span class="lab">Hours</span></div>
+          <div class="xmas-unit m"><span class="num" id="xmas-m">–</span><span class="lab">Minutes</span></div>
+          <div class="xmas-unit s"><span class="num" id="xmas-s">–</span><span class="lab">Seconds</span></div>
+        </div>
+        <p class="xmas-today" id="xmas-today" hidden>🎄 Merry Christmas! 🎅🎁</p>
+        <p class="xmas-foot" id="xmas-count-foot">Counting down to Christmas morning — then it's present time! 🎁</p>
+      </section>
+
       <!-- Wishlist -->
       <section id="wishlist">
         <h2 id="wish-title">🎁 Wishlist</h2>
@@ -500,6 +547,25 @@
 
         <button type="button" class="btn-save" id="wish-save">💾 Save my list!</button>
         <p class="saved-note" id="saved-note" role="status" hidden></p>
+      </section>
+
+      <!-- Christmas wishlist -->
+      <section id="christmas">
+        <h2 id="xmas-title">🎄 Christmas List</h2>
+        <p class="intro" id="xmas-intro"></p>
+        <p class="sync-note" id="xmas-sync-note" role="status"></p>
+
+        <form class="wish-form" id="xmas-form">
+          <label for="xmas-input" class="sr-only">What do you wish for Christmas?</label>
+          <input id="xmas-input" class="wish-input" type="text" maxlength="120" placeholder="I wish for Christmas…" autocomplete="off" />
+          <button type="submit" class="btn-add" id="xmas-add">Add 🎄</button>
+        </form>
+        <p class="form-error" id="xmas-error" hidden></p>
+
+        <div class="wish-list" id="xmas-list"></div>
+
+        <button type="button" class="btn-save" id="xmas-save">💾 Save my Christmas list!</button>
+        <p class="saved-note" id="xmas-saved-note" role="status" hidden></p>
       </section>
 
       <!-- Games -->
@@ -631,6 +697,81 @@
           </div>
         </div>
       </section>
+
+      <!-- Christmas games -->
+      <section aria-label="Christmas games" class="games">
+        <h2>🎄 Christmas Games</h2>
+        <p>Three brand-new 3D Christmas games — run with the reindeer, toss snowballs, and catch Santa's presents!</p>
+        <div class="game-stack">
+          <!-- Reindeer Run 3D -->
+          <div class="game-card" id="game-reindeer">
+            <div class="game-head">
+              <h3><span class="game-icon" aria-hidden="true">🦌</span><span>Reindeer Run 3D</span></h3>
+              <div class="hud-pill" id="deer-hud">Ready when you are!</div>
+            </div>
+            <p class="race-intro">Dash down the snowy 3D track with Rudolph! Steer into a new lane to dodge the pine trees, JUMP over the logs, and gobble candy canes for bonus points. You have 3 hearts and 60 seconds — how far can you run?</p>
+            <div class="race-stage">
+              <div class="race-mount" id="deer-mount" role="img" aria-label="Reindeer Run 3D — a reindeer runs down a snowy track with pine trees, logs and candy canes"></div>
+              <div class="race-overlay" id="deer-overlay">
+                <span class="big" aria-hidden="true">🦌</span>
+                <p id="deer-overlay-text">Ready to run through the snow?</p>
+                <button type="button" class="btn-big" id="deer-start">Start run 🦌</button>
+              </div>
+            </div>
+            <div class="race-controls">
+              <button type="button" class="btn-ghost" id="deer-left" aria-label="Move left a lane">◀ Left</button>
+              <button type="button" class="btn-run shine-sweep" id="deer-jump" aria-label="Jump">JUMP! 🦘</button>
+              <button type="button" class="btn-ghost" id="deer-right" aria-label="Move right a lane">Right ▶</button>
+            </div>
+            <p class="race-tip">Tip: tap the left, middle or right of the track to steer and jump — or use the arrow keys and space bar!</p>
+          </div>
+
+          <!-- Snowball Toss 3D -->
+          <div class="game-card" id="game-toss">
+            <div class="game-head">
+              <h3><span class="game-icon" aria-hidden="true">⛄</span><span>Snowball Toss 3D</span></h3>
+              <div class="hud-pill" id="toss-hud">Ready when you are!</div>
+            </div>
+            <p class="race-intro">Snowmen and targets are waiting in the snowy 3D hills! Move the gold ring to aim, then THROW your snowballs — snowmen are +10, red targets +15, and gold targets +25. You have 15 snowballs and 45 seconds!</p>
+            <div class="race-stage">
+              <div class="race-mount" id="toss-mount" role="img" aria-label="Snowball Toss 3D — snowmen and targets in a snowy winter scene"></div>
+              <div class="race-overlay" id="toss-overlay">
+                <span class="big" aria-hidden="true">⛄</span>
+                <p id="toss-overlay-text">Ready to toss some snowballs?</p>
+                <button type="button" class="btn-big" id="toss-start">Start tossing ❄️</button>
+              </div>
+            </div>
+            <div class="race-controls">
+              <button type="button" class="btn-ghost" id="toss-left" aria-label="Aim left">◀ Aim</button>
+              <button type="button" class="btn-run shine-sweep" id="toss-throw" aria-label="Throw snowball">THROW! ❄️</button>
+              <button type="button" class="btn-ghost" id="toss-right" aria-label="Aim right">Aim ▶</button>
+            </div>
+            <p class="race-tip">Tip: drag on the scene to aim the ring anywhere — arrow keys aim too, and space throws!</p>
+          </div>
+
+          <!-- Gift Grab 3D -->
+          <div class="game-card" id="game-gift">
+            <div class="game-head">
+              <h3><span class="game-icon" aria-hidden="true">🎁</span><span>Gift Grab 3D</span></h3>
+              <div class="hud-pill" id="gift-hud">Ready when you are!</div>
+            </div>
+            <p class="race-intro">Santa is dropping presents from his sleigh! Slide the sack left and right in 3D to catch them — presents are +10 and shiny gold presents are +30. Watch out for lumps of coal: catching one takes 10 points away! You have 45 seconds!</p>
+            <div class="race-stage">
+              <div class="race-mount" id="gift-mount" role="img" aria-label="Gift Grab 3D — presents fall from Santa's sleigh into a sack in a snowy scene"></div>
+              <div class="race-overlay" id="gift-overlay">
+                <span class="big" aria-hidden="true">🎁</span>
+                <p id="gift-overlay-text">Ready to catch some presents?</p>
+                <button type="button" class="btn-big" id="gift-start">Start catching 🎁</button>
+              </div>
+            </div>
+            <div class="race-controls">
+              <button type="button" class="btn-ghost" id="gift-left" style="flex:1" aria-label="Move sack left">◀ Move sack</button>
+              <button type="button" class="btn-ghost" id="gift-right" style="flex:1" aria-label="Move sack right">Move sack ▶</button>
+            </div>
+            <p class="race-tip">Tip: drag on the scene to slide the sack — or hold the buttons and arrow keys!</p>
+          </div>
+        </div>
+      </section>
     </main>
 
     <script>
@@ -721,6 +862,63 @@
       }
       $("spot-sub").textContent = next.dateLabel + " · turning " + next.turning + " 🎂";
 
+      /* ================= countdown to Christmas (Dec 25) ================= */
+      /* Christmas morning = midnight Dec 25 in Los Angeles. December is
+         always PST (UTC-8) there, so midnight PT is 08:00 UTC. */
+      function christmasInfo() {
+        var today = laToday();
+        var isToday = today.m === 12 && today.d === 25;
+        var year = today.y;
+        var targetUtc = Date.UTC(year, 11, 25, 8, 0, 0);
+        if (!isToday && Date.now() >= targetUtc) {
+          year += 1;
+          targetUtc = Date.UTC(year, 11, 25, 8, 0, 0);
+        }
+        var dateLabel = new Date(Date.UTC(year, 11, 25)).toLocaleDateString("en-US", {
+          weekday: "long", month: "long", day: "numeric", timeZone: "UTC"
+        });
+        return { targetUtc: targetUtc, isToday: isToday, dateLabel: dateLabel, year: year };
+      }
+
+      function christmasSleeps() {
+        var today = laToday();
+        var todayUtc = Date.UTC(today.y, today.m - 1, today.d);
+        var year = today.y;
+        var cand = Date.UTC(year, 11, 25);
+        if (cand < todayUtc) { year += 1; cand = Date.UTC(year, 11, 25); }
+        return Math.round((cand - todayUtc) / 86400000);
+      }
+
+      function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+      function updateXmasCountdown() {
+        var info = christmasInfo();
+        $("xmas-count-date").textContent = info.isToday
+          ? "Today is Christmas Day — " + info.dateLabel + "!"
+          : info.dateLabel + " · Christmas morning 🎁";
+        var diff = Math.max(0, info.targetUtc - Date.now());
+        var totalSec = Math.floor(diff / 1000);
+        var days = Math.floor(totalSec / 86400);
+        var hours = Math.floor((totalSec % 86400) / 3600);
+        var mins = Math.floor((totalSec % 3600) / 60);
+        var secs = totalSec % 60;
+        $("xmas-d").textContent = info.isToday ? "0" : days;
+        $("xmas-h").textContent = info.isToday ? "00" : pad2(hours);
+        $("xmas-m").textContent = info.isToday ? "00" : pad2(mins);
+        $("xmas-s").textContent = info.isToday ? "00" : pad2(secs);
+        $("xmas-today").hidden = !info.isToday;
+        $("xmas-units").setAttribute("aria-label", info.isToday
+          ? "It's Christmas Day!"
+          : days + " days, " + hours + " hours, " + mins + " minutes and " + secs + " seconds until Christmas morning");
+        $("xmas-count-foot").textContent = info.isToday
+          ? "Santa came! Have the best Christmas Day ever! 🎁"
+          : (days === 0
+              ? "Christmas is TOMORROW — get to sleep early tonight! 🌙🎄"
+              : "Counting down to Christmas morning — only " + days + (days === 1 ? " sleep" : " sleeps") + " to go! 🎁");
+      }
+      updateXmasCountdown();
+      setInterval(updateXmasCountdown, 1000);
+
       var selectedKid = "julianne";
       var grid = $("count-grid");
       infos.forEach(function (k) {
@@ -759,6 +957,15 @@
         $("saved-note").hidden = true;
         $("wish-error").hidden = true;
         renderWishList();
+        var sleeps = christmasSleeps();
+        $("xmas-title").textContent = "🎄 " + meta.name + "'s Christmas List";
+        $("xmas-intro").textContent = (sleeps === 0
+          ? "It's Christmas Day! 🎄🎅"
+          : sleeps + (sleeps === 1 ? " sleep" : " sleeps") + " until Christmas!") +
+          " Type anything you wish for Christmas — a photo of it will pop in like magic! ✨ Your Christmas list saves to the cloud all by itself, so it's the same on every phone and tablet.";
+        $("xmas-saved-note").hidden = true;
+        $("xmas-error").hidden = true;
+        renderXmasList();
       }
 
       /* ================= wishlist + Firebase cloud saving ================= */
@@ -774,12 +981,16 @@
       var dbOk = false;
       var itemsByKid = { julianne: {}, jason: {}, leanna: {} };
       var savedAtByKid = {};
+      var xmasItemsByKid = { julianne: {}, jason: {}, leanna: {} };
+      var xmasSavedAtByKid = {};
       var syncNote = $("sync-note");
+      var xmasSyncNote = $("xmas-sync-note");
 
       function setSync(msg) { syncNote.textContent = msg || ""; }
+      function setXmasSync(msg) { xmasSyncNote.textContent = msg || ""; }
 
-      function kidItems(slug) {
-        var map = itemsByKid[slug] || {};
+      function kidItems(slug, source) {
+        var map = (source || itemsByKid)[slug] || {};
         return Object.keys(map).map(function (id) {
           var it = map[id] || {};
           return {
@@ -837,9 +1048,10 @@
         });
       }
 
-      function lookupPhoto(text, slug, id) {
+      function lookupPhoto(text, slug, id, base) {
+        base = base || "birthdayWishlists";
         var q = text.replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80);
-        if (!q) { markNoPhoto(slug, id); return; }
+        if (!q) { markNoPhoto(slug, id, base); return; }
         var ctrl = ("AbortController" in window) ? new AbortController() : null;
         var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 9000) : null;
         fetch("https://api.openverse.org/v1/images/?q=" + encodeURIComponent(q) + "&page_size=5&license_type=all", {
@@ -858,18 +1070,18 @@
             if (cand && /^https:\/\//i.test(cand)) { url = cand; break; }
           }
           if (!db) return;
-          var ref = db.ref("birthdayWishlists/" + slug + "/items/" + id);
+          var ref = db.ref(base + "/" + slug + "/items/" + id);
           if (url) ref.update({ imageUrl: url, photoStatus: "found" });
           else ref.update({ photoStatus: "none" });
         }).catch(function () {
           if (timer) clearTimeout(timer);
-          markNoPhoto(slug, id);
+          markNoPhoto(slug, id, base);
         });
       }
 
-      function markNoPhoto(slug, id) {
+      function markNoPhoto(slug, id, base) {
         if (!db) return;
-        db.ref("birthdayWishlists/" + slug + "/items/" + id).update({ photoStatus: "none" }).catch(function () {});
+        db.ref((base || "birthdayWishlists") + "/" + slug + "/items/" + id).update({ photoStatus: "none" }).catch(function () {});
       }
 
       function addItem(text) {
@@ -904,6 +1116,87 @@
 
       function showWishError(msg) {
         var e = $("wish-error");
+        e.textContent = msg;
+        e.hidden = false;
+      }
+
+      /* ================= christmas wishlist (same pattern, /christmasWishlists) ================= */
+      function renderXmasList() {
+        var list = $("xmas-list");
+        if (!dbOk) {
+          list.innerHTML = '<div class="wish-empty"><span class="big" aria-hidden="true">☁️</span>' +
+            '<p class="title">Cloud is taking a nap</p><p>Your Christmas list couldn\'t load — check your connection and reopen the page.</p></div>';
+          return;
+        }
+        var items = kidItems(selectedKid, xmasItemsByKid);
+        if (items.length === 0) {
+          list.innerHTML = '<div class="wish-empty"><span class="big" aria-hidden="true">🎄</span>' +
+            '<p class="title">No Christmas wishes yet!</p><p>Type your first Christmas wish above and watch it appear.</p></div>';
+          return;
+        }
+        list.innerHTML = "";
+        items.forEach(function (item) {
+          var row = document.createElement("div");
+          row.className = "wish-item";
+          var thumb;
+          if (item.imageUrl) {
+            thumb = '<img src="' + esc(item.imageUrl) + '" alt="' + esc(item.text) + '" loading="lazy" ' +
+              'onerror="this.parentNode.innerHTML=\'🎁\'" />';
+          } else if (item.photoStatus === "finding") {
+            thumb = '<span class="animate-wiggle" role="img" aria-label="Finding a photo">🔍</span>';
+          } else {
+            thumb = '<span aria-hidden="true">🎁</span>';
+          }
+          var status = "";
+          if (item.photoStatus === "finding") status = '<p class="wish-status finding">Finding a photo… ✨</p>';
+          else if (!item.imageUrl) status = '<p class="wish-status none">No photo found — your wish is still saved!</p>';
+          row.innerHTML =
+            '<div class="wish-thumb">' + thumb + "</div>" +
+            '<div class="wish-body"><p class="wish-name' + (item.gotIt ? " got" : "") + '">' + esc(item.text) + "</p>" + status + "</div>" +
+            '<div class="wish-actions">' +
+              '<button type="button" class="btn-got' + (item.gotIt ? " on" : "") + '" data-act="got" aria-label="' +
+                (item.gotIt ? "Mark " + esc(item.text) + " as not got yet" : "Mark " + esc(item.text) + " as got it") + '">' +
+                (item.gotIt ? "✓ Got it!" : "Got it!") + "</button>" +
+              '<button type="button" class="btn-remove" data-act="remove" aria-label="Remove ' + esc(item.text) + ' from the Christmas list">Remove</button>' +
+            "</div>";
+          row.querySelector('[data-act="got"]').addEventListener("click", function () { toggleXmasGot(item); });
+          row.querySelector('[data-act="remove"]').addEventListener("click", function () { removeXmasItem(item); });
+          list.appendChild(row);
+        });
+      }
+
+      function addXmasItem(text) {
+        if (!dbOk || !db) {
+          showXmasError("The cloud isn't connected right now — check your connection and try again!");
+          return;
+        }
+        var ref = db.ref("christmasWishlists/" + selectedKid + "/items").push();
+        ref.set({
+          text: text,
+          gotIt: false,
+          imageUrl: null,
+          photoStatus: "finding",
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        }).then(function () {
+          $("xmas-input").value = "";
+          lookupPhoto(text, selectedKid, ref.key, "christmasWishlists");
+        }).catch(function () {
+          showXmasError("Hmm, that didn't save. Try again!");
+        });
+      }
+
+      function toggleXmasGot(item) {
+        if (!db) return;
+        db.ref("christmasWishlists/" + selectedKid + "/items/" + item.id).update({ gotIt: !item.gotIt }).catch(function () {});
+      }
+
+      function removeXmasItem(item) {
+        if (!db) return;
+        db.ref("christmasWishlists/" + selectedKid + "/items/" + item.id).remove().catch(function () {});
+      }
+
+      function showXmasError(msg) {
+        var e = $("xmas-error");
         e.textContent = msg;
         e.hidden = false;
       }
@@ -950,6 +1243,48 @@
         });
       });
 
+      $("xmas-form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var text = $("xmas-input").value.trim();
+        if (!text) {
+          showXmasError("Type what you want for Christmas first — like “a bike” or “a puppy book”!");
+          return;
+        }
+        $("xmas-error").hidden = true;
+        addXmasItem(text);
+      });
+
+      $("xmas-save").addEventListener("click", function () {
+        var note = $("xmas-saved-note");
+        if (!dbOk || !db) {
+          note.hidden = false;
+          note.textContent = "Saving didn't work — the cloud isn't connected. Check your connection and try again!";
+          return;
+        }
+        var btn = $("xmas-save");
+        btn.disabled = true;
+        btn.textContent = "Saving…";
+        var meta = kidMeta(selectedKid);
+        var count = kidItems(selectedKid, xmasItemsByKid).length;
+        var ref = db.ref("christmasWishlists/" + selectedKid + "/meta");
+        ref.update({ savedAt: firebase.database.ServerValue.TIMESTAMP }).then(function () {
+          return ref.child("savedAt").once("value");
+        }).then(function (snap) {
+          var when = snap.val() ? new Date(snap.val()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+          note.hidden = false;
+          note.textContent = count === 0
+            ? "Saved! ☁️ " + meta.name + "'s Christmas list is empty right now — add something fun first next time! 🎄"
+            : "Saved! ☁️ " + meta.name + "'s Christmas list with " + count + " thing" + (count === 1 ? "" : "s") +
+              " is safe in the cloud" + (when ? " (saved at " + when + ")" : "") + " — it'll be here on every device! 🎅";
+        }).catch(function () {
+          note.hidden = false;
+          note.textContent = "Saving didn't work — try again!";
+        }).then(function () {
+          btn.disabled = false;
+          btn.textContent = "💾 Save my Christmas list!";
+        });
+      });
+
       function initFirebase() {
         try {
           if (typeof firebase === "undefined") throw new Error("sdk");
@@ -959,10 +1294,13 @@
         } catch (e) {
           dbOk = false;
           setSync("☁️ Cloud lists couldn't be reached right now — check your connection and reopen the page.");
+          setXmasSync("☁️ Cloud lists couldn't be reached right now — check your connection and reopen the page.");
           renderWishList();
+          renderXmasList();
           return;
         }
         setSync("☁️ Lists save to the cloud — the same list shows on every device!");
+        setXmasSync("☁️ Christmas lists save to the cloud — the same list shows on every device!");
         KIDS.forEach(function (k) {
           db.ref("birthdayWishlists/" + k.slug + "/items").on("value", function (snap) {
             itemsByKid[k.slug] = snap.val() || {};
@@ -973,8 +1311,18 @@
           db.ref("birthdayWishlists/" + k.slug + "/meta/savedAt").on("value", function (snap) {
             savedAtByKid[k.slug] = snap.val();
           });
+          db.ref("christmasWishlists/" + k.slug + "/items").on("value", function (snap) {
+            xmasItemsByKid[k.slug] = snap.val() || {};
+            if (k.slug === selectedKid) renderXmasList();
+          }, function () {
+            setXmasSync("☁️ Cloud lists couldn't be reached right now — check your connection and reopen the page.");
+          });
+          db.ref("christmasWishlists/" + k.slug + "/meta/savedAt").on("value", function (snap) {
+            xmasSavedAtByKid[k.slug] = snap.val();
+          });
         });
         renderWishList();
+        renderXmasList();
       }
 
       selectKid("julianne");
@@ -2163,6 +2511,997 @@
 
         return { dispose: disposeAll };
       }
+    })();
+    </script>
+
+    <script>
+    (function () {
+      "use strict";
+      function $(id) { return document.getElementById(id); }
+      function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+      function rand(a, b) { return a + Math.random() * (b - a); }
+
+      /* ================= shared 3D helpers ================= */
+      function makeRenderer(mount) {
+        if (typeof THREE === "undefined") return null;
+        var r;
+        try { r = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }); }
+        catch (e) { return null; }
+        r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        r.setSize(mount.clientWidth, mount.clientHeight);
+        r.shadowMap.enabled = true;
+        r.shadowMap.type = THREE.PCFShadowMap;
+        if (THREE.sRGBEncoding) r.outputEncoding = THREE.sRGBEncoding;
+        r.toneMapping = THREE.ACESFilmicToneMapping;
+        r.toneMappingExposure = 1.12;
+        r.domElement.style.touchAction = "none";
+        mount.appendChild(r.domElement);
+        return r;
+      }
+      function std(color, rough) { return new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.6 : rough }); }
+      function softTexture() {
+        var c = document.createElement("canvas"); c.width = c.height = 64;
+        var g = c.getContext("2d");
+        var grad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+        grad.addColorStop(0, "rgba(255,255,255,1)");
+        grad.addColorStop(0.4, "rgba(255,255,255,0.7)");
+        grad.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+        return new THREE.CanvasTexture(c);
+      }
+      function emojiTexture(emoji) {
+        var c = document.createElement("canvas"); c.width = c.height = 256;
+        var g = c.getContext("2d");
+        g.font = "200px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',serif";
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(emoji, 128, 140);
+        var t = new THREE.CanvasTexture(c);
+        if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+        t.anisotropy = 4;
+        return t;
+      }
+      function emojiSprite(emoji, scale) {
+        var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture(emoji), transparent: true }));
+        s.scale.set(scale, scale, 1);
+        return s;
+      }
+      function winterSkyTexture() {
+        var c = document.createElement("canvas"); c.width = 16; c.height = 512;
+        var g = c.getContext("2d");
+        var gr = g.createLinearGradient(0, 0, 0, 512);
+        gr.addColorStop(0, "#0b1e42"); gr.addColorStop(0.55, "#24507e"); gr.addColorStop(1, "#8fb8dd");
+        g.fillStyle = gr; g.fillRect(0, 0, 16, 512);
+        var t = new THREE.CanvasTexture(c);
+        if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+        return t;
+      }
+      function addWinterSky(scene, softTex) {
+        var dome = new THREE.Mesh(new THREE.SphereGeometry(420, 24, 16),
+          new THREE.MeshBasicMaterial({ map: winterSkyTexture(), side: THREE.BackSide, fog: false }));
+        dome.position.z = -120;
+        scene.add(dome);
+        var starPos = new Float32Array(220 * 3);
+        for (var i = 0; i < 220; i++) {
+          starPos[i * 3] = (Math.random() - 0.5) * 220;
+          starPos[i * 3 + 1] = 14 + Math.random() * 55;
+          starPos[i * 3 + 2] = 10 - Math.random() * 200;
+        }
+        var sg = new THREE.BufferGeometry();
+        sg.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+        var stars = new THREE.Points(sg, new THREE.PointsMaterial({
+          size: 1.4, map: softTex, color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false, fog: false }));
+        stars.frustumCulled = false;
+        scene.add(stars);
+        var moon = new THREE.Mesh(new THREE.CircleGeometry(6, 28), new THREE.MeshBasicMaterial({ color: 0xffedb5, fog: false }));
+        moon.position.set(-30, 32, -140);
+        scene.add(moon);
+        var shade = new THREE.Mesh(new THREE.CircleGeometry(5, 28), new THREE.MeshBasicMaterial({ color: 0x16305c, fog: false }));
+        shade.position.set(-27.5, 33.4, -139.5);
+        scene.add(shade);
+      }
+      function addLights(scene) {
+        scene.add(new THREE.HemisphereLight(0xd6e6ff, 0x33415e, 0.95));
+        var dir = new THREE.DirectionalLight(0xfff3da, 1.35);
+        dir.castShadow = true;
+        dir.shadow.mapSize.set(1024, 1024);
+        dir.shadow.camera.left = -18; dir.shadow.camera.right = 18;
+        dir.shadow.camera.top = 18; dir.shadow.camera.bottom = -18;
+        dir.shadow.camera.near = 2; dir.shadow.camera.far = 70;
+        dir.shadow.bias = -0.0005;
+        dir.position.set(7, 15, 7);
+        scene.add(dir); scene.add(dir.target);
+        scene.add(new THREE.AmbientLight(0x8fb4e8, 0.3));
+        return dir;
+      }
+      function snowGround(scene, w, len, zc) {
+        var g = new THREE.Mesh(new THREE.PlaneGeometry(w, len), std(0xe9f1fb, 0.95));
+        g.rotation.x = -Math.PI / 2;
+        g.position.set(0, -0.02, zc);
+        g.receiveShadow = true;
+        scene.add(g);
+        return g;
+      }
+      function snowPine(s) {
+        var g = new THREE.Group();
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 0.9, 8), std(0x7a4a21, 0.9));
+        trunk.position.y = 0.45; g.add(trunk);
+        var lm = std(0x1e7a4c, 0.85), wm = std(0xffffff, 0.9);
+        var c1 = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.4, 10), lm);
+        c1.position.y = 2.0; c1.castShadow = true; g.add(c1);
+        var c2 = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.9, 10), lm);
+        c2.position.y = 3.3; c2.castShadow = true; g.add(c2);
+        var cap = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.85, 10), wm);
+        cap.position.y = 4.2; g.add(cap);
+        var snow1 = new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.5, 10), wm);
+        snow1.position.y = 2.95; g.add(snow1);
+        g.scale.setScalar(s || 1);
+        return g;
+      }
+      var PRESENT_COLORS = [0xff4d8d, 0x54b9ff, 0xa678ff, 0xff8a4c, 0x3fe0b0, 0xe23b3b];
+      function presentMesh(color) {
+        var g = new THREE.Group();
+        var bm = std(color, 0.45);
+        var rm = new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.3, metalness: 0.35 });
+        var box = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.75, 1.1), bm);
+        box.position.y = 0.375; box.castShadow = true; g.add(box);
+        var lid = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.18, 1.24), bm);
+        lid.position.y = 0.82; g.add(lid);
+        var b1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 1.16), rm);
+        b1.position.y = 0.45; g.add(b1);
+        var b2 = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.95, 0.24), rm);
+        b2.position.y = 0.45; g.add(b2);
+        return g;
+      }
+      function candyCane() {
+        var g = new THREE.Group();
+        var wm = std(0xffffff, 0.35), rm = std(0xe23b3b, 0.35);
+        var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.5, 10), wm);
+        stem.position.y = 0.75; g.add(stem);
+        for (var i = 0; i < 3; i++) {
+          var ring = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.03, 8, 14), rm);
+          ring.rotation.x = Math.PI / 2; ring.position.y = 0.35 + i * 0.42; g.add(ring);
+        }
+        var hook = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.09, 10, 14, Math.PI), wm);
+        hook.position.set(0.24, 1.5, 0); g.add(hook);
+        return g;
+      }
+      function makeParticles(scene, softTex, max) {
+        max = max || 300;
+        var pos = new Float32Array(max * 3), col = new Float32Array(max * 3), base = new Float32Array(max * 3),
+            vel = new Float32Array(max * 3), life = new Float32Array(max), maxLife = new Float32Array(max);
+        for (var i = 0; i < max; i++) pos[i * 3 + 1] = -999;
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+        var pts = new THREE.Points(geo, new THREE.PointsMaterial({
+          size: 0.35, map: softTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+        pts.frustumCulled = false;
+        scene.add(pts);
+        var cursor = 0, tmp = new THREE.Color();
+        return {
+          spawn: function (x, y, z, colorHex, n, spread, up) {
+            n = n || 12;
+            for (var j = 0; j < n; j++) {
+              var i = cursor; cursor = (cursor + 1) % max;
+              pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+              var a = Math.random() * Math.PI * 2, sp = (spread || 2.5) * Math.random();
+              vel[i * 3] = Math.cos(a) * sp; vel[i * 3 + 1] = (up || 2.5) * Math.random(); vel[i * 3 + 2] = Math.sin(a) * sp;
+              tmp.set(colorHex);
+              base[i * 3] = tmp.r; base[i * 3 + 1] = tmp.g; base[i * 3 + 2] = tmp.b;
+              life[i] = maxLife[i] = 0.5 + Math.random() * 0.4;
+            }
+          },
+          update: function (dt) {
+            for (var i = 0; i < max; i++) {
+              if (life[i] <= 0) continue;
+              life[i] -= dt;
+              if (life[i] <= 0) { pos[i * 3 + 1] = -999; col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = 0; continue; }
+              vel[i * 3 + 1] -= 6 * dt;
+              pos[i * 3] += vel[i * 3] * dt; pos[i * 3 + 1] += vel[i * 3 + 1] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
+              var f = life[i] / maxLife[i];
+              col[i * 3] = base[i * 3] * f; col[i * 3 + 1] = base[i * 3 + 1] * f; col[i * 3 + 2] = base[i * 3 + 2] * f;
+            }
+            geo.attributes.position.needsUpdate = true;
+            geo.attributes.color.needsUpdate = true;
+          }
+        };
+      }
+      function makeSnow(scene, softTex, count) {
+        count = count || 320;
+        var pos = new Float32Array(count * 3), spd = new Float32Array(count);
+        for (var i = 0; i < count; i++) {
+          pos[i * 3] = (Math.random() - 0.5) * 90;
+          pos[i * 3 + 1] = Math.random() * 28;
+          pos[i * 3 + 2] = 18 - Math.random() * 150;
+          spd[i] = 1 + Math.random() * 2;
+        }
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        var pts = new THREE.Points(geo, new THREE.PointsMaterial({
+          size: 0.3, map: softTex, color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }));
+        pts.frustumCulled = false;
+        scene.add(pts);
+        return { update: function (dt, t) {
+          for (var i = 0; i < count; i++) {
+            pos[i * 3 + 1] -= spd[i] * dt;
+            pos[i * 3] += Math.sin(t * 1.3 + i) * dt * 0.6;
+            if (pos[i * 3 + 1] < 0) { pos[i * 3 + 1] = 26 + Math.random() * 4; pos[i * 3] = (Math.random() - 0.5) * 90; }
+          }
+          geo.attributes.position.needsUpdate = true;
+        } };
+      }
+      function watchResize(mount, renderer, camera) {
+        if (!("ResizeObserver" in window)) return null;
+        var ro = new ResizeObserver(function () {
+          var w = mount.clientWidth, h = mount.clientHeight;
+          if (w > 0 && h > 0) {
+            renderer.setSize(w, h);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+          }
+        });
+        ro.observe(mount);
+        return ro;
+      }
+      function disposeScene(scene, renderer, mount, ro, cancelLoop, onKey) {
+        if (cancelLoop) cancelLoop();
+        if (ro) ro.disconnect();
+        if (onKey) window.removeEventListener("keydown", onKey);
+        scene.traverse(function (o) {
+          if (o.geometry) o.geometry.dispose();
+          var ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+          ms.forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); });
+        });
+        renderer.dispose();
+        if (renderer.domElement.parentElement === mount) mount.removeChild(renderer.domElement);
+      }
+      function startLoop(stepFn, renderFn, isDead) {
+        var last = performance.now(), raf = 0, dead = false;
+        function loop(now) {
+          if (dead || isDead()) return;
+          raf = requestAnimationFrame(loop);
+          var dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          try { stepFn(dt); renderFn(now / 1000, dt); } catch (e) { /* keep the loop alive */ }
+        }
+        raf = requestAnimationFrame(loop);
+        return function () { dead = true; cancelAnimationFrame(raf); };
+      }
+      function glFail(overlay, textEl, msg) {
+        textEl.textContent = msg;
+        overlay.hidden = false;
+      }
+
+      /* ================= 5. Reindeer Run 3D ================= */
+      var DEER_LANES = [-3.4, 0, 3.4];
+      var deerSession = null;
+
+      function buildReindeer() {
+        var g = new THREE.Group();
+        var bodyMat = std(0x9a6a42, 0.8), darkMat = std(0x6e4a2c, 0.85), tanMat = std(0xc9a06b, 0.8);
+        var body = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 14), bodyMat);
+        body.scale.set(1, 0.78, 1.4); body.position.y = 1.08; body.castShadow = true; g.add(body);
+        var head = new THREE.Mesh(new THREE.SphereGeometry(0.34, 16, 12), bodyMat);
+        head.position.set(0, 1.56, -0.88); head.castShadow = true; g.add(head);
+        var snout = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), tanMat);
+        snout.scale.set(1, 0.85, 1.3); snout.position.set(0, 1.47, -1.18); g.add(snout);
+        var nose = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
+        nose.position.set(0, 1.5, -1.38); g.add(nose);
+        var noseLight = new THREE.PointLight(0xff3b30, 0.9, 7);
+        noseLight.position.set(0, 1.5, -1.5); g.add(noseLight);
+        [-1, 1].forEach(function (s) {
+          var ear = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), bodyMat);
+          ear.scale.set(1.4, 0.6, 0.8); ear.position.set(s * 0.34, 1.68, -0.78); g.add(ear);
+        });
+        var antlerMat = std(0xd9c39a, 0.7);
+        [-1, 1].forEach(function (s) {
+          var ag = new THREE.Group();
+          var beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.62, 6), antlerMat);
+          beam.position.y = 0.31; beam.rotation.z = s * -0.35; ag.add(beam);
+          for (var ti = 0; ti < 2; ti++) {
+            var tine = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.3, 6), antlerMat);
+            tine.position.set(s * (0.1 + ti * 0.09), 0.3 + ti * 0.2, 0);
+            tine.rotation.z = s * -0.9;
+            ag.add(tine);
+          }
+          ag.position.set(s * 0.16, 1.82, -0.85);
+          g.add(ag);
+        });
+        var hat = new THREE.Group();
+        var cone = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.55, 14), std(0xe23b3b, 0.6));
+        cone.position.y = 0.24; hat.add(cone);
+        var brim = new THREE.Mesh(new THREE.TorusGeometry(0.29, 0.07, 8, 16), std(0xffffff, 0.7));
+        brim.rotation.x = Math.PI / 2; brim.position.y = 0.0; hat.add(brim);
+        var pom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), std(0xffffff, 0.7));
+        pom.position.set(0.12, 0.52, 0); hat.add(pom);
+        hat.position.set(0.05, 1.86, -0.82); hat.rotation.z = 0.18;
+        g.add(hat);
+        var scarf = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.09, 8, 16), std(0xe23b3b, 0.7));
+        scarf.rotation.x = Math.PI / 2 - 0.25; scarf.position.set(0, 1.38, -0.72); g.add(scarf);
+        var legs = [];
+        [[-0.3, -0.5], [0.3, -0.5], [-0.3, 0.5], [0.3, 0.5]].forEach(function (p) {
+          var pivot = new THREE.Group();
+          pivot.position.set(p[0], 0.95, p[1]);
+          var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.95, 8), darkMat);
+          leg.position.y = -0.48; leg.castShadow = true;
+          pivot.add(leg); g.add(pivot); legs.push(pivot);
+        });
+        var tail = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), std(0xffffff, 0.8));
+        tail.position.set(0, 1.25, 0.88); g.add(tail);
+        var shadow = new THREE.Mesh(new THREE.CircleGeometry(0.95, 20),
+          new THREE.MeshBasicMaterial({ color: 0x1c2f52, transparent: true, opacity: 0.3, depthWrite: false }));
+        shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.03; g.add(shadow);
+        return { group: g, legs: legs };
+      }
+
+      function buildLog() {
+        var g = new THREE.Group();
+        var log = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 3.1, 14), std(0x8a5a2b, 0.9));
+        log.rotation.z = Math.PI / 2; log.position.y = 0.42; log.castShadow = true; g.add(log);
+        [-1.56, 1.56].forEach(function (x) {
+          var end = new THREE.Mesh(new THREE.CircleGeometry(0.42, 14), std(0xd9b98a, 0.9));
+          end.position.set(x, 0.42, 0); end.rotation.y = x > 0 ? Math.PI / 2 : -Math.PI / 2; g.add(end);
+        });
+        var snow = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.12, 0.5), std(0xffffff, 0.9));
+        snow.position.y = 0.82; g.add(snow);
+        return g;
+      }
+
+      function startDeer() {
+        if (deerSession) { deerSession.dispose(); deerSession = null; }
+        var mount = $("deer-mount"), overlay = $("deer-overlay"), overlayText = $("deer-overlay-text");
+        var renderer = makeRenderer(mount);
+        if (!renderer) { glFail(overlay, overlayText, "Oh no — the 3D snow track couldn't start on this device. Try the other games! 🎄"); return; }
+        overlay.hidden = true;
+        var softTex = softTexture();
+        var scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0x51779e, 55, 185);
+        var camera = new THREE.PerspectiveCamera(58, mount.clientWidth / Math.max(1, mount.clientHeight), 0.1, 900);
+        camera.position.set(0, 5.4, 10.5);
+        var camTarget = new THREE.Vector3(0, 1.2, -12);
+        addWinterSky(scene, softTex);
+        addLights(scene);
+        snowGround(scene, 300, 400, -140);
+
+        var trackCanvas = document.createElement("canvas"); trackCanvas.width = trackCanvas.height = 256;
+        (function () {
+          var g2 = trackCanvas.getContext("2d");
+          g2.fillStyle = "#dfeefc"; g2.fillRect(0, 0, 256, 256);
+          g2.fillStyle = "rgba(120,160,210,0.25)";
+          for (var i = 0; i < 40; i++) g2.fillRect((i * 67) % 256, (i * 41) % 256, 3, 3);
+          g2.fillStyle = "#e23b3b"; g2.fillRect(0, 0, 10, 256);
+          g2.fillStyle = "#1e9d74"; g2.fillRect(246, 0, 10, 256);
+          g2.fillStyle = "rgba(70,130,190,0.55)";
+          [82, 169].forEach(function (x) { g2.fillRect(x, 20, 5, 90); });
+        })();
+        var trackTex = new THREE.CanvasTexture(trackCanvas);
+        if (THREE.sRGBEncoding) trackTex.encoding = THREE.sRGBEncoding;
+        trackTex.wrapS = THREE.RepeatWrapping; trackTex.wrapT = THREE.RepeatWrapping;
+        trackTex.repeat.set(1, 6);
+        var track = new THREE.Mesh(new THREE.PlaneGeometry(11, 64), new THREE.MeshStandardMaterial({ map: trackTex, roughness: 0.9 }));
+        track.rotation.x = -Math.PI / 2; track.position.set(0, 0.01, -20);
+        track.receiveShadow = true;
+        scene.add(track);
+
+        var pines = [];
+        for (var pi = 0; pi < 22; pi++) {
+          var side = pi % 2 === 0 ? -1 : 1;
+          var pine = snowPine(rand(0.85, 1.5));
+          pine.position.set(side * rand(8, 14), 0, -pi * 10 - rand(0, 6));
+          scene.add(pine);
+          pines.push(pine);
+        }
+        var snow = makeSnow(scene, softTex, 320);
+        var particles = makeParticles(scene, softTex, 300);
+
+        var deerBuilt = buildReindeer();
+        scene.add(deerBuilt.group);
+
+        var obstacles = [];
+        for (var oi = 0; oi < 9; oi++) {
+          var kind = oi % 3 === 0 ? "cane" : (oi % 3 === 1 ? "tree" : "log");
+          var mesh = kind === "tree" ? snowPine(1.15) : kind === "log" ? buildLog() : candyCane();
+          if (kind === "cane") mesh.scale.setScalar(1.7);
+          scene.add(mesh);
+          obstacles.push({ mesh: mesh, kind: kind, lane: Math.floor(Math.random() * 3), z: -34 - oi * 24, counted: false, spin: rand(0, 6) });
+        }
+        function placeObstacle(o) {
+          o.mesh.position.set(DEER_LANES[o.lane], o.kind === "cane" ? 0.25 : 0, o.z);
+        }
+        obstacles.forEach(placeObstacle);
+
+        var st = { lane: 1, x: 0, y: 0, vy: 0, speed: 13, dist: 0, canes: 0, hearts: 3, timeLeft: 60, invuln: 0, playing: true, finished: false, elapsed: 0 };
+        var hud = $("deer-hud");
+        function hudUpdate() {
+          var hearts = "";
+          for (var i = 0; i < st.hearts; i++) hearts += "❤️";
+          hud.textContent = "🦌 " + Math.floor(st.dist) + "m · 🍬×" + st.canes + " · " + (hearts || "💔") + " · " + Math.max(0, Math.ceil(st.timeLeft)) + "s";
+        }
+        hudUpdate();
+
+        function finish(msg) {
+          if (st.finished) return;
+          st.finished = true; st.playing = false;
+          var score = Math.floor(st.dist) + st.canes * 25;
+          overlayText.textContent = msg + " You ran " + Math.floor(st.dist) + "m, gobbled " + st.canes + " candy cane" + (st.canes === 1 ? "" : "s") + " — score " + score + "! 🦌";
+          $("deer-start").textContent = "Run again 🦌";
+          overlay.hidden = false;
+          hud.textContent = "Score " + score + " · " + Math.floor(st.dist) + "m · 🍬×" + st.canes;
+          if (window.__partyConfetti) window.__partyConfetti(35);
+        }
+        function hitObstacle(o) {
+          o.counted = true;
+          st.hearts -= 1;
+          st.invuln = 1.3;
+          st.speed = Math.max(7, st.speed * 0.55);
+          particles.spawn(st.x, 1.2, -1, o.kind === "tree" ? 0x1e9d74 : 0x8a5a2b, 18, 3.5, 3.5);
+          hudUpdate();
+          if (st.hearts <= 0) finish("Oh no — too many bumps!");
+        }
+        function moveLane(d) { if (st.playing && !st.finished) st.lane = clamp(st.lane + d, 0, 2); }
+        function jump() { if (st.playing && !st.finished && st.y <= 0.01) st.vy = 11.5; }
+        function onKey(e) {
+          if (!st.playing || st.finished) return;
+          if (e.key === "ArrowLeft") moveLane(-1);
+          else if (e.key === "ArrowRight") moveLane(1);
+          else if (e.key === "ArrowUp" || e.key === " ") { e.preventDefault(); jump(); }
+        }
+        window.addEventListener("keydown", onKey);
+        function onPointer(e) {
+          if (!st.playing || st.finished) return;
+          var rect = renderer.domElement.getBoundingClientRect();
+          var f = (e.clientX - rect.left) / Math.max(1, rect.width);
+          if (f < 0.38) moveLane(-1);
+          else if (f > 0.62) moveLane(1);
+          else jump();
+        }
+        renderer.domElement.addEventListener("pointerdown", onPointer);
+        var ro = watchResize(mount, renderer, camera);
+
+        function step(dt) {
+          if (st.finished) return;
+          st.elapsed += dt;
+          st.timeLeft -= dt;
+          if (st.timeLeft <= 0) { st.timeLeft = 0; finish("Time's up!"); return; }
+          st.speed = Math.min(24, st.speed + 0.22 * dt);
+          st.dist += st.speed * dt;
+          trackTex.offset.y += st.speed * dt / (64 / 6);
+          st.x += (DEER_LANES[st.lane] - st.x) * Math.min(1, dt * 10);
+          if (st.y > 0 || st.vy > 0) {
+            st.vy -= 30 * dt;
+            st.y += st.vy * dt;
+            if (st.y <= 0) { st.y = 0; st.vy = 0; }
+          }
+          if (st.invuln > 0) st.invuln -= dt;
+          pines.forEach(function (p) {
+            p.position.z += st.speed * dt;
+            if (p.position.z > 12) {
+              p.position.z -= 230;
+              var s = p.position.x < 0 ? -1 : 1;
+              p.position.x = s * rand(8, 14);
+            }
+          });
+          var minZ = Infinity;
+          obstacles.forEach(function (o) { if (o.z < minZ) minZ = o.z; });
+          obstacles.forEach(function (o) {
+            o.z += st.speed * dt;
+            if (o.kind === "cane") { o.mesh.rotation.y += dt * 2.4; o.mesh.position.y = 0.25 + Math.sin(st.elapsed * 3 + o.spin) * 0.12; }
+            if (o.z > 10) {
+              minZ -= rand(19, 30);
+              o.z = minZ;
+              o.lane = Math.floor(Math.random() * 3);
+              o.counted = false;
+              var r = Math.random();
+              var nk = r < 0.3 ? "cane" : r < 0.65 ? "tree" : "log";
+              if (nk !== o.kind) {
+                scene.remove(o.mesh);
+                o.kind = nk;
+                o.mesh = nk === "tree" ? snowPine(1.15) : nk === "log" ? buildLog() : candyCane();
+                if (nk === "cane") o.mesh.scale.setScalar(1.7);
+                scene.add(o.mesh);
+              }
+            }
+            o.mesh.position.x = DEER_LANES[o.lane];
+            o.mesh.position.z = o.z;
+            if (!o.counted && Math.abs(o.z) < 1.05 && o.lane === st.lane) {
+              if (o.kind === "cane") {
+                o.counted = true;
+                st.canes += 1;
+                particles.spawn(st.x, 1.4, -1, 0xffd23f, 14, 3, 3.5);
+                hudUpdate();
+              } else if (o.kind === "tree") {
+                if (st.invuln <= 0) hitObstacle(o); else o.counted = true;
+              } else if (o.kind === "log") {
+                if (st.y < 0.55) { if (st.invuln <= 0) hitObstacle(o); else o.counted = true; }
+                else o.counted = true;
+              }
+            }
+            if (o.kind === "cane" && o.counted && o.z < 9) o.mesh.visible = false;
+            if (o.z <= 9 && o.kind === "cane" && !o.counted) o.mesh.visible = true;
+          });
+          hudUpdate();
+        }
+        function render(t, dt) {
+          deerBuilt.group.position.set(st.x, st.y, 0);
+          var running = !st.finished;
+          deerBuilt.group.rotation.z = (DEER_LANES[st.lane] - st.x) * -0.06;
+          deerBuilt.group.rotation.x = st.y > 0 ? -0.12 : 0;
+          deerBuilt.legs.forEach(function (leg, i) {
+            leg.rotation.x = running && st.y <= 0.01 ? Math.sin(t * 13 + (i % 2) * Math.PI + (i > 1 ? 0.6 : 0)) * 0.65 : (st.y > 0 ? 0.5 : 0);
+          });
+          deerBuilt.group.visible = !(st.invuln > 0 && Math.floor(t * 14) % 2 === 0);
+          camera.position.x = st.x * 0.45;
+          camera.position.y = 5.4 + st.y * 0.25;
+          camTarget.set(st.x * 0.6, 1.2, -12);
+          camera.lookAt(camTarget);
+          snow.update(dt, t);
+          particles.update(dt);
+          renderer.render(scene, camera);
+        }
+        deerControls = { left: function () { moveLane(-1); }, right: function () { moveLane(1); }, jump: jump };
+        var disposed = false;
+        var cancelLoop = startLoop(step, render, function () { return disposed; });
+        deerSession = { dispose: function () {
+          disposed = true;
+          deerControls = null;
+          renderer.domElement.removeEventListener("pointerdown", onPointer);
+          disposeScene(scene, renderer, mount, ro, cancelLoop, onKey);
+        } };
+      }
+      var deerControls = null;
+      $("deer-start").addEventListener("click", startDeer);
+      $("deer-left").addEventListener("click", function () { if (deerControls) deerControls.left(); });
+      $("deer-right").addEventListener("click", function () { if (deerControls) deerControls.right(); });
+      $("deer-jump").addEventListener("pointerdown", function (e) { e.preventDefault(); if (deerControls) deerControls.jump(); });
+
+      /* ================= 6. Snowball Toss 3D ================= */
+      var tossSession = null;
+      function buildSnowman() {
+        var g = new THREE.Group();
+        var wm = std(0xffffff, 0.55);
+        var b = new THREE.Mesh(new THREE.SphereGeometry(0.85, 18, 14), wm);
+        b.position.y = 0.8; b.castShadow = true; g.add(b);
+        var m = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 12), wm);
+        m.position.y = 1.95; m.castShadow = true; g.add(m);
+        var h = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 12), wm);
+        h.position.y = 2.85; g.add(h);
+        var carrot = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.55, 10), std(0xff8a2a, 0.6));
+        carrot.rotation.x = Math.PI / 2 + 0.15; carrot.position.set(0, 2.82, 0.55); g.add(carrot);
+        [-0.15, 0.15].forEach(function (x) {
+          var eye = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), std(0x1a1a22, 0.4));
+          eye.position.set(x, 2.98, 0.4); g.add(eye);
+        });
+        [1.95, 1.7].forEach(function (y) {
+          var btn = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), std(0x1a1a22, 0.4));
+          btn.position.set(0, y, 0.58); g.add(btn);
+        });
+        [-1, 1].forEach(function (s) {
+          var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.1, 6), std(0x7a4a21, 0.9));
+          arm.position.set(s * 0.75, 2.15, 0); arm.rotation.z = s * 1.9; g.add(arm);
+        });
+        var scarf = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.1, 8, 16), std(0xe23b3b, 0.7));
+        scarf.rotation.x = Math.PI / 2; scarf.position.y = 2.45; g.add(scarf);
+        var hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.45, 14), std(0x23232e, 0.5));
+        hatTop.position.y = 3.35; g.add(hatTop);
+        var hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.07, 14), std(0x23232e, 0.5));
+        hatBrim.position.y = 3.14; g.add(hatBrim);
+        return g;
+      }
+      function buildTarget(gold) {
+        var g = new THREE.Group();
+        var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 1.6, 8), std(0x7a4a21, 0.9));
+        pole.position.y = 0.8; g.add(pole);
+        var board = new THREE.Group();
+        board.position.y = 2.1;
+        var outer = new THREE.Mesh(new THREE.CircleGeometry(1.0, 28), std(gold ? 0xffd23f : 0xe23b3b, 0.5));
+        board.add(outer);
+        var mid = new THREE.Mesh(new THREE.CircleGeometry(0.66, 24), std(0xffffff, 0.5));
+        mid.position.z = 0.012; board.add(mid);
+        var inner = new THREE.Mesh(new THREE.CircleGeometry(0.34, 20), std(gold ? 0xe23b3b : 0xffd23f, 0.5));
+        inner.position.z = 0.024; board.add(inner);
+        var back = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.08, 28), std(0x8a5a2b, 0.8));
+        back.rotation.x = Math.PI / 2; back.position.z = -0.05; board.add(back);
+        g.add(board);
+        g.userData.boardY = 2.1;
+        return g;
+      }
+      function startToss() {
+        if (tossSession) { tossSession.dispose(); tossSession = null; }
+        var mount = $("toss-mount"), overlay = $("toss-overlay"), overlayText = $("toss-overlay-text");
+        var renderer = makeRenderer(mount);
+        if (!renderer) { glFail(overlay, overlayText, "Oh no — the 3D snowball range couldn't start on this device. Try the other games! 🎄"); return; }
+        overlay.hidden = true;
+        var softTex = softTexture();
+        var scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0x51779e, 55, 185);
+        var camera = new THREE.PerspectiveCamera(55, mount.clientWidth / Math.max(1, mount.clientHeight), 0.1, 900);
+        camera.position.set(0, 3.4, 14);
+        camera.lookAt(0, 2.8, -12);
+        addWinterSky(scene, softTex);
+        addLights(scene);
+        snowGround(scene, 300, 300, -100);
+        [[-16, -34, 16], [14, -40, 20], [0, -48, 26]].forEach(function (h) {
+          var hill = new THREE.Mesh(new THREE.SphereGeometry(h[2], 20, 14), std(0xf2f7fd, 0.95));
+          hill.scale.y = 0.32; hill.position.set(h[0], -0.5, h[1]);
+          scene.add(hill);
+        });
+        for (var pi = 0; pi < 10; pi++) {
+          var pine = snowPine(rand(0.9, 1.5));
+          pine.position.set((pi % 2 === 0 ? -1 : 1) * rand(11, 17), 0, rand(-30, -12));
+          scene.add(pine);
+        }
+        var snow = makeSnow(scene, softTex, 300);
+        var particles = makeParticles(scene, softTex, 300);
+
+        var targets = [];
+        var slots = [
+          { kind: "snowman", x: -7.5, z: -16 }, { kind: "snowman", x: 3.2, z: -15 },
+          { kind: "snowman", x: -2.8, z: -21 }, { kind: "snowman", x: 7.8, z: -22 },
+          { kind: "snowman", x: 0.5, z: -27 },
+          { kind: "gold", x: -5.5, z: -25 }, { kind: "gold", x: 6.2, z: -18 },
+          { kind: "red", x: -9.5, z: -21 }, { kind: "red", x: 1.8, z: -18.5 }
+        ];
+        slots.forEach(function (s, i) {
+          var mesh = s.kind === "snowman" ? buildSnowman() : buildTarget(s.kind === "gold");
+          mesh.position.set(s.x, 0, s.z);
+          scene.add(mesh);
+          targets.push({
+            mesh: mesh, kind: s.kind, x: s.x, z: s.z,
+            cy: s.kind === "snowman" ? 1.8 : 2.1,
+            r: s.kind === "snowman" ? 1.35 : 1.2,
+            points: s.kind === "snowman" ? 10 : s.kind === "gold" ? 25 : 15,
+            alive: true, hitT: -1, respawnT: 0, phase: i * 1.3
+          });
+        });
+
+        var aimer = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.055, 10, 28), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+        aimer.position.set(0, 2.6, -6);
+        scene.add(aimer);
+        var aimerDot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+        aimerDot.position.copy(aimer.position);
+        scene.add(aimerDot);
+
+        var st = { score: 0, balls: 15, timeLeft: 45, aimX: 0, aimY: 2.6, cooldown: 0, playing: true, finished: false, elapsed: 0 };
+        var balls = [];
+        var hud = $("toss-hud");
+        function hudUpdate() {
+          hud.textContent = "Score " + st.score + " · ❄️×" + st.balls + " · " + Math.max(0, Math.ceil(st.timeLeft)) + "s";
+        }
+        hudUpdate();
+        function finish() {
+          if (st.finished) return;
+          st.finished = true; st.playing = false;
+          overlayText.textContent = "Time's up! You scored " + st.score + " points! " + (st.score >= 150 ? "Snowball champion! 🏆" : "Great tossing! ⛄");
+          $("toss-start").textContent = "Toss again ❄️";
+          overlay.hidden = false;
+          hud.textContent = "Final score " + st.score;
+          if (window.__partyConfetti) window.__partyConfetti(35);
+        }
+        function throwBall() {
+          if (!st.playing || st.finished || st.balls <= 0 || st.cooldown > 0) return;
+          st.balls -= 1; st.cooldown = 0.28;
+          var start = new THREE.Vector3(st.aimX * 0.3, 1.3, 9);
+          var target = new THREE.Vector3(st.aimX, st.aimY, -6);
+          var dir = target.clone().sub(start).normalize().multiplyScalar(36);
+          dir.y += 1.6;
+          var mesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), std(0xffffff, 0.35));
+          mesh.position.copy(start);
+          mesh.castShadow = true;
+          scene.add(mesh);
+          balls.push({ mesh: mesh, vel: dir, dead: false });
+          hudUpdate();
+        }
+        function onKey(e) {
+          if (!st.playing || st.finished) return;
+          if (e.key === "ArrowLeft") st.aimX = clamp(st.aimX - 1.1, -9.5, 9.5);
+          else if (e.key === "ArrowRight") st.aimX = clamp(st.aimX + 1.1, -9.5, 9.5);
+          else if (e.key === "ArrowUp") { e.preventDefault(); st.aimY = clamp(st.aimY + 0.7, 0.8, 6.2); }
+          else if (e.key === "ArrowDown") { e.preventDefault(); st.aimY = clamp(st.aimY - 0.7, 0.8, 6.2); }
+          else if (e.key === " ") { e.preventDefault(); throwBall(); }
+        }
+        window.addEventListener("keydown", onKey);
+        var raycaster = new THREE.Raycaster();
+        var aimPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 6);
+        var ndc = new THREE.Vector2(), hitP = new THREE.Vector3();
+        function aimFromEvent(e) {
+          var rect = renderer.domElement.getBoundingClientRect();
+          ndc.set(((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1, -(((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1));
+          raycaster.setFromCamera(ndc, camera);
+          if (raycaster.ray.intersectPlane(aimPlane, hitP)) {
+            st.aimX = clamp(hitP.x, -9.5, 9.5);
+            st.aimY = clamp(hitP.y, 0.8, 6.2);
+          }
+        }
+        function onPointerDown(e) { aimFromEvent(e); }
+        function onPointerMove(e) { if (e.buttons) aimFromEvent(e); }
+        renderer.domElement.addEventListener("pointerdown", onPointerDown);
+        renderer.domElement.addEventListener("pointermove", onPointerMove);
+        var ro = watchResize(mount, renderer, camera);
+
+        function step(dt) {
+          if (st.finished) return;
+          st.elapsed += dt;
+          st.timeLeft -= dt;
+          if (st.cooldown > 0) st.cooldown -= dt;
+          if (st.timeLeft <= 0) { st.timeLeft = 0; finish(); return; }
+          if (st.balls <= 0 && balls.length === 0) { finish(); return; }
+          balls = balls.filter(function (b) {
+            if (b.dead) return false;
+            b.vel.y -= 9.5 * dt;
+            b.mesh.position.addScaledVector(b.vel, dt);
+            var p = b.mesh.position;
+            for (var i = 0; i < targets.length; i++) {
+              var tg = targets[i];
+              if (!tg.alive) continue;
+              var dx = p.x - tg.x, dy = p.y - tg.cy, dz = p.z - tg.z;
+              if (dx * dx + dy * dy + dz * dz < tg.r * tg.r) {
+                tg.alive = false; tg.hitT = st.elapsed; tg.respawnT = st.elapsed + 2.6;
+                st.score += tg.points;
+                particles.spawn(tg.x, tg.cy, tg.z, 0xffffff, 20, 3.5, 3.5);
+                particles.spawn(tg.x, tg.cy, tg.z, tg.kind === "gold" ? 0xffd23f : 0x7cc7ff, 8, 2.5, 3);
+                scene.remove(b.mesh);
+                hudUpdate();
+                return false;
+              }
+            }
+            if (p.y <= 0.1 || p.z < -45 || p.z > 16) {
+              particles.spawn(p.x, Math.max(0.2, p.y), p.z, 0xffffff, 8, 1.8, 1.8);
+              scene.remove(b.mesh);
+              return false;
+            }
+            return true;
+          });
+          targets.forEach(function (tg) {
+            if (!tg.alive && tg.hitT > 0) {
+              var pr = Math.min(1, (st.elapsed - tg.hitT) / 0.45);
+              tg.mesh.rotation.x = -pr * 1.35;
+              tg.mesh.position.y = -pr * 0.4;
+              if (st.elapsed >= tg.respawnT) {
+                tg.alive = true; tg.hitT = -1;
+                tg.x = rand(-9.5, 9.5);
+                tg.mesh.position.set(tg.x, 0, tg.z);
+                tg.mesh.rotation.x = 0;
+                particles.spawn(tg.x, tg.cy, tg.z, 0xffffff, 10, 2, 2.5);
+              }
+            }
+          });
+        }
+        function render(t, dt) {
+          aimer.position.set(st.aimX, st.aimY, -6);
+          aimerDot.position.copy(aimer.position);
+          var pulse = 1 + Math.sin(t * 5) * 0.07;
+          aimer.scale.set(pulse, pulse, 1);
+          targets.forEach(function (tg) {
+            if (tg.alive) tg.mesh.rotation.z = Math.sin(t * 1.6 + tg.phase) * 0.035;
+          });
+          snow.update(dt, t);
+          particles.update(dt);
+          renderer.render(scene, camera);
+        }
+        tossControls = {
+          left: function () { if (st.playing && !st.finished) st.aimX = clamp(st.aimX - 1.1, -9.5, 9.5); },
+          right: function () { if (st.playing && !st.finished) st.aimX = clamp(st.aimX + 1.1, -9.5, 9.5); },
+          throwBall: throwBall
+        };
+        var disposed = false;
+        var cancelLoop = startLoop(step, render, function () { return disposed; });
+        tossSession = { dispose: function () {
+          disposed = true;
+          tossControls = null;
+          renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+          renderer.domElement.removeEventListener("pointermove", onPointerMove);
+          disposeScene(scene, renderer, mount, ro, cancelLoop, onKey);
+        } };
+      }
+      var tossControls = null;
+      $("toss-start").addEventListener("click", startToss);
+      $("toss-left").addEventListener("click", function () { if (tossControls) tossControls.left(); });
+      $("toss-right").addEventListener("click", function () { if (tossControls) tossControls.right(); });
+      $("toss-throw").addEventListener("pointerdown", function (e) { e.preventDefault(); if (tossControls) tossControls.throwBall(); });
+
+      /* ================= 7. Gift Grab 3D ================= */
+      var giftSession = null;
+      function buildSack() {
+        var g = new THREE.Group();
+        var body = new THREE.Mesh(new THREE.SphereGeometry(1.0, 18, 14), std(0x8a5a2b, 0.9));
+        body.scale.set(1.15, 0.95, 0.9); body.position.y = 0.82; body.castShadow = true; g.add(body);
+        var rim = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.62, 0.34, 16, 1, true), std(0x6e4525, 0.9));
+        rim.position.y = 1.62; g.add(rim);
+        var band = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.07, 8, 18), std(0xe23b3b, 0.6));
+        band.rotation.x = Math.PI / 2; band.position.y = 1.44; g.add(band);
+        var shadow = new THREE.Mesh(new THREE.CircleGeometry(1.15, 20),
+          new THREE.MeshBasicMaterial({ color: 0x1c2f52, transparent: true, opacity: 0.3, depthWrite: false }));
+        shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.03; g.add(shadow);
+        return g;
+      }
+      function startGift() {
+        if (giftSession) { giftSession.dispose(); giftSession = null; }
+        var mount = $("gift-mount"), overlay = $("gift-overlay"), overlayText = $("gift-overlay-text");
+        var renderer = makeRenderer(mount);
+        if (!renderer) { glFail(overlay, overlayText, "Oh no — Santa's 3D sky couldn't start on this device. Try the other games! 🎄"); return; }
+        overlay.hidden = true;
+        var softTex = softTexture();
+        var scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0x51779e, 55, 185);
+        var camera = new THREE.PerspectiveCamera(55, mount.clientWidth / Math.max(1, mount.clientHeight), 0.1, 900);
+        camera.position.set(0, 4.8, 13);
+        camera.lookAt(0, 2.2, -4);
+        addWinterSky(scene, softTex);
+        addLights(scene);
+        snowGround(scene, 300, 300, -100);
+        for (var pi = 0; pi < 9; pi++) {
+          var pine = snowPine(rand(0.9, 1.4));
+          pine.position.set(-16 + pi * 4 + rand(-0.8, 0.8), 0, -13.5);
+          scene.add(pine);
+        }
+        [-8.5, 8.5].forEach(function (x) {
+          var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 8.4, 8), std(0x7a4a21, 0.9));
+          pole.position.set(x, 4.2, -9); scene.add(pole);
+        });
+        var bulbColors = [0xff4d6d, 0xffd23f, 0x3fe0b0, 0x54b9ff, 0xff8a4c];
+        for (var bi = 0; bi <= 16; bi++) {
+          var f = bi / 16;
+          var bx = -8.5 + f * 17;
+          var by = 8.3 - Math.sin(f * Math.PI) * 1.1;
+          var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8),
+            new THREE.MeshBasicMaterial({ color: bulbColors[bi % bulbColors.length] }));
+          bulb.position.set(bx, by, -9);
+          scene.add(bulb);
+        }
+        var snow = makeSnow(scene, softTex, 300);
+        var particles = makeParticles(scene, softTex, 300);
+
+        var sleigh = new THREE.Group();
+        var santa = emojiSprite("🎅", 2.6);
+        sleigh.add(santa);
+        var deerSprite = emojiSprite("🦌", 2.2);
+        deerSprite.position.set(2.6, 0.1, 0);
+        sleigh.add(deerSprite);
+        sleigh.position.set(0, 8.8, -2);
+        scene.add(sleigh);
+
+        var sack = buildSack();
+        sack.position.set(0, 0, -2);
+        scene.add(sack);
+
+        var st = { score: 0, caught: 0, coals: 0, timeLeft: 45, x: 0, targetX: 0, spawnT: 0.4, playing: true, finished: false, elapsed: 0, keys: {} };
+        var items = [];
+        var hud = $("gift-hud");
+        function hudUpdate() {
+          hud.textContent = "🎁 Caught " + st.caught + " · Score " + st.score + " · " + Math.max(0, Math.ceil(st.timeLeft)) + "s";
+        }
+        hudUpdate();
+        function finish() {
+          if (st.finished) return;
+          st.finished = true; st.playing = false;
+          overlayText.textContent = "Time's up! You caught " + st.caught + " present" + (st.caught === 1 ? "" : "s") + " and scored " + st.score + " points! " + (st.coals ? "Watch out for coal next time! 🪨" : "Not a single lump of coal — amazing! 🏆");
+          $("gift-start").textContent = "Catch again 🎁";
+          overlay.hidden = false;
+          hud.textContent = "Final score " + st.score + " · Caught " + st.caught;
+          if (window.__partyConfetti) window.__partyConfetti(35);
+        }
+        function spawnItem(sleighX) {
+          var r = Math.random();
+          var kind = r < 0.14 ? "coal" : r < 0.26 ? "gold" : "present";
+          var mesh;
+          if (kind === "coal") {
+            mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.52, 0), std(0x2b2b33, 0.95));
+            mesh.castShadow = true;
+            var wrap = new THREE.Group(); wrap.add(mesh); mesh.position.y = 0.5; wrap.userData.spinMesh = mesh;
+            mesh = wrap;
+          } else {
+            mesh = presentMesh(kind === "gold" ? 0xffd23f : PRESENT_COLORS[Math.floor(Math.random() * PRESENT_COLORS.length)]);
+          }
+          mesh.position.set(clamp(sleighX + rand(-1.2, 1.2), -8.6, 8.6), 8.1, -2);
+          scene.add(mesh);
+          items.push({ mesh: mesh, kind: kind, vy: -1.6, swayPhase: rand(0, 6), dead: false });
+        }
+        function onKey(e) {
+          if (!st.playing || st.finished) return;
+          if (e.key === "ArrowLeft") st.keys.left = true;
+          else if (e.key === "ArrowRight") st.keys.right = true;
+        }
+        function onKeyUp(e) {
+          if (e.key === "ArrowLeft") st.keys.left = false;
+          else if (e.key === "ArrowRight") st.keys.right = false;
+        }
+        window.addEventListener("keydown", onKey);
+        window.addEventListener("keyup", onKeyUp);
+        var raycaster = new THREE.Raycaster();
+        var groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        var ndc = new THREE.Vector2(), hitP = new THREE.Vector3();
+        function moveFromEvent(e) {
+          var rect = renderer.domElement.getBoundingClientRect();
+          ndc.set(((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1, -(((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1));
+          raycaster.setFromCamera(ndc, camera);
+          if (raycaster.ray.intersectPlane(groundPlane, hitP)) st.targetX = clamp(hitP.x, -8.6, 8.6);
+        }
+        function onPointerDown(e) { moveFromEvent(e); }
+        function onPointerMove(e) { if (e.buttons) moveFromEvent(e); }
+        renderer.domElement.addEventListener("pointerdown", onPointerDown);
+        renderer.domElement.addEventListener("pointermove", onPointerMove);
+        var holdTimers = {};
+        function bindHold(id, dir) {
+          var el = $(id);
+          el.addEventListener("pointerdown", function (e) {
+            e.preventDefault();
+            st.keys[dir] = true;
+            holdTimers[dir] = setTimeout(function () {}, 0);
+          });
+          ["pointerup", "pointerleave", "pointercancel"].forEach(function (evn) {
+            el.addEventListener(evn, function () { st.keys[dir] = false; });
+          });
+        }
+        bindHold("gift-left", "left");
+        bindHold("gift-right", "right");
+        var ro = watchResize(mount, renderer, camera);
+
+        function step(dt) {
+          if (st.finished) return;
+          st.elapsed += dt;
+          st.timeLeft -= dt;
+          if (st.timeLeft <= 0) { st.timeLeft = 0; finish(); return; }
+          if (st.keys.left) st.targetX = clamp(st.targetX - 14 * dt, -8.6, 8.6);
+          if (st.keys.right) st.targetX = clamp(st.targetX + 14 * dt, -8.6, 8.6);
+          var prevX = st.x;
+          st.x += (st.targetX - st.x) * Math.min(1, dt * 11);
+          var vx = dt > 0 ? (st.x - prevX) / dt : 0;
+          sack.position.x = st.x;
+          sack.rotation.z = clamp(-vx * 0.022, -0.3, 0.3);
+          var sleighX = Math.sin(st.elapsed * 0.4) * 6.8;
+          sleigh.position.x = sleighX;
+          sleigh.position.y = 8.8 + Math.sin(st.elapsed * 1.7) * 0.18;
+          st.spawnT -= dt;
+          if (st.spawnT <= 0) {
+            st.spawnT = rand(0.45, 0.7);
+            spawnItem(sleighX);
+          }
+          items = items.filter(function (it) {
+            if (it.dead) return false;
+            it.vy = Math.max(it.vy - 5.5 * dt, -7.6);
+            it.mesh.position.y += it.vy * dt;
+            it.mesh.position.x += Math.sin(st.elapsed * 2.2 + it.swayPhase) * dt * 0.35;
+            if (it.kind !== "coal") it.mesh.rotation.y += dt * 1.4;
+            else if (it.mesh.userData.spinMesh) it.mesh.userData.spinMesh.rotation.y += dt * 2;
+            var p = it.mesh.position;
+            if (p.y <= 1.55 && p.y > 0.4 && Math.abs(p.x - st.x) < 1.2) {
+              if (it.kind === "coal") {
+                st.coals += 1;
+                st.score = Math.max(0, st.score - 10);
+                particles.spawn(st.x, 1.8, -2, 0x555566, 14, 2.5, 3);
+              } else {
+                st.caught += 1;
+                st.score += it.kind === "gold" ? 30 : 10;
+                particles.spawn(st.x, 1.9, -2, it.kind === "gold" ? 0xffd23f : 0x3fe0b0, 16, 3, 3.5);
+              }
+              scene.remove(it.mesh);
+              hudUpdate();
+              return false;
+            }
+            if (p.y <= 0.05) {
+              particles.spawn(p.x, 0.3, -2, 0xffffff, 8, 1.8, 1.6);
+              scene.remove(it.mesh);
+              return false;
+            }
+            return true;
+          });
+        }
+        function render(t, dt) {
+          snow.update(dt, t);
+          particles.update(dt);
+          renderer.render(scene, camera);
+        }
+        var disposed = false;
+        var cancelLoop = startLoop(step, render, function () { return disposed; });
+        giftSession = { dispose: function () {
+          disposed = true;
+          window.removeEventListener("keyup", onKeyUp);
+          renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+          renderer.domElement.removeEventListener("pointermove", onPointerMove);
+          disposeScene(scene, renderer, mount, ro, cancelLoop, onKey);
+        } };
+      }
+      $("gift-start").addEventListener("click", startGift);
     })();
     </script>
   </body>
