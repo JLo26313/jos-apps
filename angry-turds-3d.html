@@ -1307,8 +1307,8 @@
     function makeTurdMesh(type){
       var g = new THREE.Group();
       var def = TURD[type];
-      var brown = new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.5 });
-      var brownDark = new THREE.MeshStandardMaterial({ color: 0x59371f, roughness: 0.55 });
+      var brown = new THREE.MeshStandardMaterial({ color: 0x8a5a2e, roughness: 0.5, emissive: 0x2e1a05, emissiveIntensity: 0.9 });
+      var brownDark = new THREE.MeshStandardMaterial({ color: 0x6e4525, roughness: 0.55, emissive: 0x241304, emissiveIntensity: 0.9 });
       function baseTurd(scale, mat){
         var m = new THREE.Mesh(new THREE.LatheGeometry(turdProfile(scale), 20), mat || brown);
         m.castShadow = true;
@@ -1417,6 +1417,61 @@
         capO.position.y = 0.48; g.add(capO);
       }
       g.traverse(function(o){ if(o.isMesh) o.castShadow = true; });
+      /* ---- visibility pass: bigger, brighter, rimmed + haloed ----
+         Visual only: the mesh group is scaled up and given a rim shell,
+         a soft glow halo and a small light so the turd pops against the
+         sky, hills, trees and forts — on the slingshot and in flight.
+         Physics still uses TURD[type].r, so flight, collisions, damage
+         and scoring are exactly as before. Each type keeps its own
+         glow colour so the specials stay easy to tell apart. */
+      var VIS = {
+        normal:   { glow: 0xffc45e, rim: 0x201003 },
+        chonk:    { glow: 0xffc45e, rim: 0x201003 },
+        mega:     { glow: 0xffc45e, rim: 0x201003 },
+        squirter: { glow: 0xffd76e, rim: 0x201003 },
+        fire:     { glow: 0xff7a1a, rim: 0x2e0a00 },
+        ice:      { glow: 0x7fe8ff, rim: 0x06283d },
+        bouncy:   { glow: 0xffa63d, rim: 0x201003 },
+        bomb:     { glow: 0xffe066, rim: 0xffe066 },
+        tp:       { glow: 0xfff3d6, rim: 0x54401f },
+        turkey:   { glow: 0xffb340, rim: 0x201003 },
+        santa:    { glow: 0xff6a5a, rim: 0x33060a },
+        ornament: { glow: 0xffe9a8, rim: 0x2e2000 }
+      };
+      var vis = VIS[type] || VIS.normal;
+      /* brighten every standard material with a touch of its own colour */
+      g.traverse(function(o){
+        if(o.isMesh && o.material && o.material.isMeshStandardMaterial && o.material.emissive){
+          var m = o.material;
+          if(m.emissive.getHex() === 0) m.emissive.copy(m.color).multiplyScalar(0.35);
+          else m.emissiveIntensity = Math.max(m.emissiveIntensity || 1, 1.15);
+        }
+      });
+      /* rim shell on each solid part — near-black for most turds, bright
+         gold for the black Bomb so it never vanishes against dark forts */
+      var rimMat = new THREE.MeshBasicMaterial({ color: vis.rim, side: THREE.BackSide });
+      var parts = [];
+      g.traverse(function(o){ if(o.isMesh) parts.push(o); });
+      parts.forEach(function(o){
+        if(!o.geometry) return;
+        if(!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        var br = o.geometry.boundingSphere ? o.geometry.boundingSphere.radius : 1;
+        if(br < 0.12) return;               /* skip pupils, sparks and tiny bits */
+        var rim = new THREE.Mesh(o.geometry, rimMat);
+        rim.scale.setScalar(1.16);
+        rim.castShadow = false;
+        o.add(rim);
+      });
+      /* soft halo behind the turd — readable at a distance, mid-flight too */
+      var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotSprite, color: vis.glow, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+      halo.scale.set(2.3, 2.3, 1);
+      halo.position.set(0, 0.05, -0.4);
+      g.add(halo);
+      /* a small coloured light so night and space levels don't swallow it */
+      var glowLight = new THREE.PointLight(vis.glow, 0.55, 5.5);
+      glowLight.position.set(0, 0.2, 0.8);
+      g.add(glowLight);
+      g.scale.setScalar(1.45);
       return g;
     }
 
@@ -1701,7 +1756,7 @@
         mesh = makePresent(0.62);
         mesh.position.set(pr.x, pr.y, 0);
       } else {
-        mesh = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 9), new THREE.MeshStandardMaterial({ color: 0x6b4226, roughness: 0.45 }));
+        mesh = new THREE.Mesh(new THREE.SphereGeometry(0.44, 12, 9), new THREE.MeshStandardMaterial({ color: 0x8a5a2e, roughness: 0.45, emissive: 0x2e1a05, emissiveIntensity: 0.9 }));
         mesh.position.set(pr.x, pr.y - 0.4, 0);
         mesh.castShadow = true;
       }
